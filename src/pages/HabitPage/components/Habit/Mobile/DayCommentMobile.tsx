@@ -95,6 +95,7 @@ export default function DayCommentMobile({ id, isMy, open, setOpen }: DayComment
                                 value={comment}
                                 maxLength={200}
                                 minHeight={0}
+                                fitCssMinHeight
                                 maxHeight={20}
                             />
                             {photos.controls}

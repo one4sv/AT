@@ -9,6 +9,7 @@ interface TAProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
     onFiles?: (files: File[]) => void;
     minHeight?: number;
     maxHeight?: number;
+    fitCssMinHeight?: boolean;
 }
 
 export default function TA({
@@ -17,6 +18,7 @@ export default function TA({
     onFiles,
     minHeight = 5,
     maxHeight = 50,
+    fitCssMinHeight = false,
     onKeyDown,
     onPaste,
     onDragOver,
@@ -37,6 +39,17 @@ export default function TA({
             const vh = document.documentElement.clientHeight / 100;
             const style = getComputedStyle(ta);
             const border = parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
+            if (fitCssMinHeight) {
+                // The CSS minimum is the one-line height, including fractional dvh.
+                // scrollHeight is rounded to whole CSS pixels.
+                if (!ta.value || ta.scrollHeight <= ta.clientHeight + 1) {
+                    ta.style.overflowY = "hidden";
+                    return;
+                }
+                ta.style.height = "min(" + (ta.scrollHeight + border) + "px, " + maxHeight + "vh)";
+                ta.style.overflowY = ta.scrollHeight > ta.clientHeight + 1 ? "auto" : "hidden";
+                return;
+            }
             const height = Math.max(minHeight, (ta.scrollHeight + border) / vh);
             ta.style.height = Math.min(height, maxHeight) + "vh";
             ta.style.overflowY = height > maxHeight ? "auto" : "hidden";
@@ -61,7 +74,7 @@ export default function TA({
             window.removeEventListener("resize", resize);
             window.visualViewport?.removeEventListener("resize", resize);
         };
-    }, [props.value, minHeight, maxHeight, ref]);
+    }, [props.value, minHeight, maxHeight, fitCssMinHeight, ref]);
 
     const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
         onKeyDown?.(event);

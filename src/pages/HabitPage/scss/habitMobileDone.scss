@@ -180,10 +180,6 @@
         line-height: 1.35;
         padding: max(0px, calc((5dvh - 2px - 1.35em) / 2)) 1vw max(0px, calc((5dvh - 2px - 1.35em) / 2)) 3vw;
 
-        &:placeholder-shown {
-            height: calc(5dvh - 2px) !important;
-        }
-
         &::placeholder {
             color: var(--borderWhLight);
         }
