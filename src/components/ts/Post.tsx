@@ -1,5 +1,5 @@
 import RichPost, { mediaIds } from "../../pages/Post/RichPost";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ChevronRight } from "lucide-react";
@@ -16,6 +16,8 @@ import { habitIcon } from "./habitIcon";
 import { tags } from "./tags";
 import { planAvatarUrl } from "./utils/activityImage";
 import { toggleLike, withLike } from "./utils/toggleLike";
+import { useSurfaceDoubleTap } from "../hooks/utils/useSurfaceDoubleTap";
+import ReactionIcon from "./ReactionIcon";
 import HighlightText from "./HighlightText";
 import AccPostMedia from "../../pages/Acc/utils/AccPostMedia";
 import formatCreated from "../../pages/Acc/utils/formatCreated";
@@ -40,8 +42,12 @@ export default function Post({ post: sourcePost, isMy, expanded = false, onLike,
     const { setPosts } = useAcc();
     const { user } = useUser();
     const { privateShow,profileShareToken } = useSettings();
-    const { openMenu } = useContextMenu();
+    const { openMenu, menu } = useContextMenu();
     const navigate = useNavigate();
+    const location = useLocation();
+    const doubleTap = useSurfaceDoubleTap(location.key + ":" + sourcePost.id + ":" + expanded);
+    const [burst, setBurst] = useState<{ id: number; x: number; y: number } | null>(null);
+    const burstId = useRef(0);
     const divRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => setLocalPost(sourcePost), [sourcePost]);
@@ -54,11 +60,14 @@ export default function Post({ post: sourcePost, isMy, expanded = false, onLike,
         observer.observe(node);
         return () => observer.disconnect();
     }, [post.text, post.content, expanded]);
-    const like = async (id: number) => {
+    const like = async (id: number, onAdded?: () => void) => {
         const userId = user.id;
         if (!userId) return;
+        let firstApply = true;
         try {
             await toggleLike("/like",id,userId,post.likes.includes(userId),liked => {
+                if (firstApply && liked) onAdded?.();
+                firstApply = false;
                 const update = (item:PostType) => item.id === id ? {...item,likes:withLike(item.likes,userId,liked)} : item;
                 setLocalPost(update);
                 setPosts(previous => previous.map(update));
@@ -103,6 +112,7 @@ export default function Post({ post: sourcePost, isMy, expanded = false, onLike,
         setBlackout({ seted: true, module: "Redirecting" });
     };
     const openPostMenu = (x: number, y: number) => {
+        doubleTap.cancel();
         openMenu(x, y, "post", {
             id: String(post.id),
             name: post.text.slice(0, 40),
@@ -117,16 +127,32 @@ export default function Post({ post: sourcePost, isMy, expanded = false, onLike,
 
     const likesCount = post.likes?.length || 0;
     const isLiked = post.likes?.includes(user.id!);
+    const acceptsTap = (target: Element) => !target.closest(
+        "a, button, input, textarea, select, video, audio, [role=button], [contenteditable=true], .postUser, .PostHabit, .PostBottom, .postMediaArea, .AccPostComments, .ContextMenuWrapper"
+    );
 
     return (
         <div
             className={`PostDiv ${expanded ? "postExpanded" : "postPreview"}`}
             onClick={event => {
-                if (expanded || window.getSelection()?.toString()) return;
-                if ((event.target as Element).closest(
-                    "a, button, input, textarea, video, audio, .postUser, .PostHabit, .PostBottom, .postMediaArea, .AccPostComments"
-                )) return;
-                navigate(postPath);
+                if (expanded || menu.visible || window.getSelection()?.toString() ||
+                    !(event.target instanceof Element) || !acceptsTap(event.target)) {
+                    doubleTap.cancel();
+                    return;
+                }
+                const bounds = event.currentTarget.getBoundingClientRect();
+                const position = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
+                doubleTap.tap(event, () => navigate(postPath), () => {
+                    if (!user.id) {
+                        navigate("/sign");
+                        return;
+                    }
+                    if (liking) return;
+                    const animate = () => setBurst({ id: ++burstId.current, ...position });
+                    if (isLiked) animate();
+                    else if (onLike) { onLike(); animate(); }
+                    else void like(post.id, animate);
+                }, acceptsTap);
             }}
             data-context-menu="true"
             onContextMenu={e => {
@@ -135,6 +161,15 @@ export default function Post({ post: sourcePost, isMy, expanded = false, onLike,
             }}
         >
             <div className={`Post ${isMobile ? "mobile" : ""}`}>
+                {burst && <div key={burst.id} className="postReactionBurst" aria-hidden="true"
+                    style={{ left: burst.x, top: burst.y }} onAnimationEnd={event => {
+                        if (event.target === event.currentTarget) setBurst(current => current?.id === burst.id ? null : current);
+                    }}>
+                    <span className="postReactionMain"><ReactionIcon value="Heart" size={58}/></span>
+                    <span className="postReactionSmall left"><ReactionIcon value="Heart" size={24}/></span>
+                    <span className="postReactionSmall right"><ReactionIcon value="Heart" size={30}/></span>
+                    <span className="postReactionSmall center"><ReactionIcon value="Heart" size={18}/></span>
+                </div>}
                 <div className="postHeader" data-context-menu="true" onContextMenu={event => {
                     event.preventDefault();
                     event.stopPropagation();
