@@ -121,6 +121,7 @@
     "compositionPreview": "Composition preview",
     "previewCompositionOnTap": "Preview compositions on tap",
     "experimental": "Experimental settings",
+    "iosBlurDiagnostic": "iOS blur diagnostics",
     "highlightContextEdges": "Highlight navigation zones",
     "contextEdgesHint": "Highlights the left and right edges while a context menu is open. Move your finger to an edge to switch to the previous or next item.",
     "phoneOnly": "Phone only",

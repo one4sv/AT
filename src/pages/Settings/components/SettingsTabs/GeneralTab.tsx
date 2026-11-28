@@ -13,6 +13,7 @@ import SectionArt from "../../../../components/ts/SectionArt";
 import QuickActionsSettings from "../QuickActionsSettings";
 import { useSettings } from "../../../../components/hooks/SettingsHook";
 import useCompactLayout from "../../../../components/hooks/utils/useCompactLayout";
+import { isIosStandalone } from "../../../../components/hooks/utils/VisualViewportHook";
 
 export default function GeneralTab({ search }: { search: string }) {
     const { t } = useTranslation("settings");
@@ -201,6 +202,9 @@ export default function GeneralTab({ search }: { search: string }) {
             </div>
             <div className="settingInnerDiv experimentalSettings">
                 <div className="settingHeader">{t("general.experimental")}</div>
+                {!search.trim() && isIosStandalone() && <a href="/diagnostics/ios-blur.html" className="settingTogglerDiv languageSettingLink">
+                    <span>{t("general.iosBlurDiagnostic")}</span><CaretRightIcon size={20}/>
+                </a>}
                 <div className="settingInnerList">
                     <div className="settingTogglerDiv" data-setting-id="highlightContextEdges" aria-disabled={!isMobile}
                         onClick={() => { if (isMobile) setHighlightContextEdges(value => !value); }}>

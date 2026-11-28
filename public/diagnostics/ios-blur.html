@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+    <meta name="theme-color" content="#101014">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>AT — iOS blur diagnostic</title>
+    <style>
+        * { box-sizing: border-box; }
+        html { color-scheme: dark; background: #17191e; }
+        body { margin: 0; color: #fff; font: 16px Arial, sans-serif; --gap: 0px; }
+        #canvas { min-height: 100vh; padding: calc(env(safe-area-inset-top, 0px) + var(--gap)) 16px calc(env(safe-area-inset-bottom, 0px) + 24px); }
+        .sample { display: flex; justify-content: space-between; align-items: center; height: 42px; font-size: 22px; line-height: 1; }
+        .sample span { padding: 6px 12px; border: 1px solid #888; border-radius: 24px; background: #303238; white-space: nowrap; }
+        #reference { margin-top: 110px; }
+        .controls { margin-top: 22px; display: grid; gap: 12px; position: relative; }
+        .buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+        button, a { color: #fff; background: #303238; border: 1px solid #777; border-radius: 14px; padding: 10px 12px; font: inherit; text-decoration: none; }
+        button[aria-pressed="true"] { border-color: #7ee787; background: #21412c; }
+        pre { font: 13px/1.5 monospace; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+        #insets { position: absolute; visibility: hidden; pointer-events: none; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+        body.fixed { height: 100vh; overflow: hidden; }
+        body.fixed #canvas { position: absolute; inset: 0; height: 100vh; overflow-y: auto; }
+        body.glass #canvas { background: linear-gradient(155deg, #2a5340, #452b54 45%, #202a50); }
+        body.glass .sample span { background: #20212766; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+        body.wallpaper #canvas { isolation: isolate; }
+        body.wallpaper #canvas::before { content: ""; position: absolute; inset: -24px; z-index: -1; background: radial-gradient(circle at 70% 15%, #dbbc59, transparent 25%), linear-gradient(140deg, #572b72, #17604a, #2f275a); filter: blur(14px); pointer-events: none; }
+    </style>
+</head>
+<body>
+    <div id="insets" aria-hidden="true"></div>
+    <main id="canvas">
+        <div id="upper" class="sample"><span>Чаты · ABC</span><span>↓ Все</span></div>
+        <div id="reference" class="sample"><span>Чаты · ABC</span><span>↓ Все</span></div>
+        <section class="controls">
+            <strong>AT — диагностика системного размытия</strong>
+            <div>Сравни верхний и нижний одинаковые образцы. Начни с «Чистый HTML». Меняй только один фактор за раз.</div>
+            <div class="buttons">
+                <button id="plain" aria-pressed="true">Чистый HTML</button>
+                <button id="fixed" aria-pressed="false">Оболочка AT</button>
+                <button id="glass" aria-pressed="false">Стекло</button>
+                <button id="wallpaper" aria-pressed="false">Фильтр фона</button>
+            </div>
+            <div>Отступ сверх safe area:</div>
+            <div class="buttons" id="gaps">
+                <button data-gap="0" aria-pressed="true">0 px</button>
+                <button data-gap="10" aria-pressed="false">10 px</button>
+                <button data-gap="20" aria-pressed="false">20 px</button>
+            </div>
+            <pre id="measure"></pre>
+            <a href="/settings/gen">Вернуться в AT</a>
+        </section>
+    </main>
+    <script>
+        const body = document.body;
+        const modes = ["fixed", "glass", "wallpaper"];
+        function measure() {
+            const vp = window.visualViewport;
+            const insets = getComputedStyle(document.getElementById("insets"));
+            const upper = document.getElementById("upper").getBoundingClientRect();
+            const lower = document.getElementById("reference").getBoundingClientRect();
+            document.getElementById("measure").textContent = [
+                "AT diagnostic v1",
+                "standalone: " + (navigator.standalone === true || matchMedia("(display-mode: standalone)").matches),
+                "mode: " + (modes.filter(mode => body.classList.contains(mode)).join("+") || "plain"),
+                "gap: " + getComputedStyle(body).getPropertyValue("--gap").trim(),
+                "screen: " + screen.width + " × " + screen.height,
+                "inner: " + innerWidth + " × " + innerHeight,
+                "visualViewport: " + (vp ? Math.round(vp.width) + " × " + Math.round(vp.height) + ", top " + Math.round(vp.offsetTop) : "n/a"),
+                "safe top / bottom: " + insets.paddingTop + " / " + insets.paddingBottom,
+                "upper / lower Y: " + Math.round(upper.top) + " / " + Math.round(lower.top),
+                "devicePixelRatio: " + devicePixelRatio
+            ].join("\n");
+        }
+        function updateModes() {
+            modes.forEach(mode => document.getElementById(mode).setAttribute("aria-pressed", String(body.classList.contains(mode))));
+            document.getElementById("plain").setAttribute("aria-pressed", String(!modes.some(mode => body.classList.contains(mode))));
+            measure();
+        }
+        document.getElementById("plain").onclick = () => { body.classList.remove(...modes); updateModes(); };
+        modes.forEach(mode => document.getElementById(mode).onclick = () => { body.classList.toggle(mode); updateModes(); });
+        document.querySelectorAll("[data-gap]").forEach(button => button.onclick = () => {
+            body.style.setProperty("--gap", button.dataset.gap + "px");
+            document.querySelectorAll("[data-gap]").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
+            measure();
+        });
+        window.addEventListener("resize", measure);
+        window.visualViewport?.addEventListener("resize", measure);
+        window.visualViewport?.addEventListener("scroll", measure);
+        window.addEventListener("pageshow", measure);
+        measure();
+    </script>
+</body>
+</html>

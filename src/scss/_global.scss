@@ -136,32 +136,6 @@ html[data-ios-pwa="true"] {
         min-height: 0;
     }
 
-    // Only lift the fallback clearance after the document actually scrolled.
-    &[data-at-ios-scroll-probe="scrolled"] {
-        --at-header-gap: 0px;
-        --at-page-header-gap: 0px;
-    }
-
-    // Transient scroll room; the app itself stays fixed at its normal size.
-    &.atIosScrollProbe {
-        overflow-y: auto;
-        overscroll-behavior: none;
-        scroll-behavior: auto;
-        scrollbar-width: none;
-
-        body {
-            height: calc(100vh + 24px);
-            overflow-y: visible;
-        }
-
-        #root {
-            position: fixed;
-            inset: 0 0 auto;
-            height: 100vh;
-            flex: none;
-        }
-    }
-
     @media (max-width: 800px) {
         .mobile-layout {
             position: relative;

@@ -5,7 +5,7 @@
       "destination": "https://achievetogether-server.onrender.com/:path*"
     },
     {
-      "source": "/((?!assets/|api/).*)",
+      "source": "/((?!assets/|api/|diagnostics/).*)",
       "destination": "/index.html"
     }
   ],
