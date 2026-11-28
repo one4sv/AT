@@ -1241,3 +1241,11 @@
     background: transparent;
     > audio { width: 100%; min-width: 0; }
 }
+
+.messageText a[href],
+.redirectText a[href],
+.message .sharedEntityCard,
+.message .createdEntityCard,
+.message .habitInvitationHabit {
+    touch-action: manipulation;
+}

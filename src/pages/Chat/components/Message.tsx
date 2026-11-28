@@ -25,6 +25,8 @@ import HabitInvitation from "./HabitInvitation";
 import type { SavedMessageSuggestion } from "../../../components/ts/utils/savedMessageSuggestion";
 import CreatedEntityCard, { parseCreatedEntityMessage } from "./CreatedEntityCard";
 import SharedEntityCard from "./SharedEntityCard";
+import { useSurfaceDoubleTap } from "../../../components/hooks/utils/useSurfaceDoubleTap";
+import { messageOpenTarget } from "../utils/messageOpenTarget";
 type MessageComponentType = {
     message: message;
     messageRefs?: React.MutableRefObject<Map<number, HTMLDivElement | null>>;
@@ -126,6 +128,7 @@ export default function Message({
     const createdReference = isMy && !chatWith?.is_group && chatWith?.nick === user.nick
         ? parseCreatedEntityMessage(m.content || "") : null;
     const isChose = activeHeader === "choosing";
+    const linkTap = useSurfaceDoubleTap(`${chatWith?.id}:${m.id}:${activeHeader}:${messdb}:${menu.visible}:${m.content}:${m.redirected_content}:${m.entity_type}:${m.entity_id}`);
     const contextReactionOpen = menu.visible && menu.point === "mess" && menu.options.id === String(m.id) && !isChose;
     const mediaOnly = !m.content?.trim() && !m.entity_type && !!m.files?.length &&
         !m.redirected_id && !m.habit_invite_habit_id && m.files.every(file => /^(image|video)\//i.test(file.type || ""));
@@ -203,7 +206,12 @@ export default function Message({
         }
     };
 
+    const toggleChosen = () => {
+        setChosenMess(prev => prev.some(item => item.id === m.id) ? prev.filter(item => item.id !== m.id) : [...prev, { id: m.id, text: m.content }]);
+    };
+
     const openContext = (x: number, y: number) => {
+        linkTap.cancel();
         const reaction = m.reactions.find(r => r.user_id === user.id);
         const isReacted = reaction ? reaction.reaction : "none";
         openMenu(
@@ -249,15 +257,43 @@ export default function Message({
                     }, 300);
                 }
             }}
-            onClick={() => {
+            onClickCapture={event => {
+                const root = event.currentTarget;
+                if (!(event.target instanceof Element)) return;
+                const target = messageOpenTarget(root, event.target);
+                if (!target) return;
                 if (isChose) {
-                    if (chosenMess.some(mess => mess.id === m.id)) setChosenMess(prev => prev.filter(mess => mess.id !== m.id)); else setChosenMess(
-                        prev => [...prev, {
-                            id: m.id,
-                            text: m.content
-                        }]
-                    );
+                    event.preventDefault();
+                    event.stopPropagation();
+                    linkTap.cancel();
+                    toggleChosen();
+                    return;
                 }
+                if (menu.visible) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    linkTap.cancel();
+                    return;
+                }
+                if (event.detail === 0 || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || m.isPending || m.id <= 0) {
+                    linkTap.cancel();
+                    return;
+                }
+                // The original click is replayed only after the single-tap window.
+                // Its detail=0 lets the existing router/preview handler run exactly once.
+                event.preventDefault();
+                event.stopPropagation();
+                if (window.getSelection()?.toString()) {
+                    linkTap.cancel();
+                    return;
+                }
+                const x = event.clientX, y = event.clientY;
+                linkTap.tap(event, () => {
+                    if (target.isConnected && root.contains(target) && !target.matches(":disabled, [aria-disabled=true]")) target.click();
+                }, () => performDoubleAction(x, y, true), candidate => messageOpenTarget(root, candidate) === target, root, target);
+            }}
+            onClick={() => {
+                if (isChose) toggleChosen();
             }}
             data-context-menu="true"
             onContextMenu={e => {
@@ -266,7 +302,7 @@ export default function Message({
             }}
             onDoubleClick={event => {
                 if (isChose || menu.visible || !(event.target instanceof Element) ||
-                    event.target.closest("a, button, input, textarea, select, video, audio, [role=slider], [data-media-double-tap], .sharedEntityCard")) return;
+                    event.target.closest("a, button, input, textarea, select, video, audio, [role=slider], [data-media-double-tap], .sharedEntityCard, .createdEntityCard")) return;
                 event.preventDefault();
                 performDoubleAction(event.clientX, event.clientY, false);
             }}

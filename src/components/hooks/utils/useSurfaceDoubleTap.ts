@@ -9,6 +9,7 @@ type Pending = {
     owner: object;
     element: HTMLElement;
     scope: string;
+    identity: object;
     timer: ReturnType<typeof setTimeout>;
     dispose: () => void;
 };
@@ -30,14 +31,15 @@ export function useSurfaceDoubleTap(scope: string) {
     }, [scope]);
 
     const cancel = () => cancelPending(owner.current);
-    const tap = (event: MouseEvent<HTMLElement>, single: () => void, double: () => void, accepts: (target: Element) => boolean) => {
-        const element = event.currentTarget;
+    const tap = (event: MouseEvent<HTMLElement>, single: () => void, double: () => void, accepts: (target: Element) => boolean, surface?: HTMLElement, identity?: object) => {
+        const element = surface ?? event.currentTarget;
+        const targetIdentity = identity ?? element;
         if (event.detail === 0) {
             cancelPending();
             single();
             return;
         }
-        if (pending?.owner === owner.current && pending.scope === scope && pending.element === element) {
+        if (pending?.owner === owner.current && pending.scope === scope && pending.element === element && pending.identity === targetIdentity) {
             cancelPending();
             double();
             return;
@@ -78,7 +80,7 @@ export function useSurfaceDoubleTap(scope: string) {
             cancelPending(owner.current);
             if (active) single();
         }, doubleTapDelay);
-        pending = { owner: owner.current, element, scope, timer, dispose };
+        pending = { owner: owner.current, element, scope, identity: targetIdentity, timer, dispose };
         document.addEventListener("pointerdown", down, true);
         document.addEventListener("pointermove", move, true);
         document.addEventListener("pointercancel", stop, true);
