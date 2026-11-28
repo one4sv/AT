@@ -110,7 +110,8 @@ body {
     }
 }
 
-.smHeaderBackdrop {
+.smHeaderBackdrop,
+.atIosStatusBarColor {
     display: none;
 }
 
@@ -119,7 +120,7 @@ body {
    interactive content consumes safe-area space; glass remains full bleed. */
 html[data-ios-pwa="true"] {
     --at-safe-top: env(safe-area-inset-top, 0px);
-    // Experimental top-edge surface replaces the extra 20px clearance.
+    // Use the system safe area without extra header clearance.
     --at-header-gap: 0px;
     --at-header-top: calc(var(--at-safe-top) + var(--at-header-gap));
     --at-page-header-gap: 0px;
@@ -136,18 +137,18 @@ html[data-ios-pwa="true"] {
         min-height: 0;
     }
 
-    // Paint above the background, below header, SideMenu and modal layers.
-    body > .atIosTopEdge {
+    // WebKit samples the frontmost fixed container at the top center.
+    // A real opaque background is intentional; no gradient or text clipping.
+    body > .atIosStatusBarColor {
+        display: block;
         position: fixed;
-        top: 5px;
+        top: 0;
         left: 0;
         right: 0;
-        height: 30px;
-        z-index: 1;
+        height: 12px;
+        z-index: 2147483647;
         pointer-events: none;
-        background: linear-gradient(to right,
-            var(--bgc) 8px, transparent 8px,
-            transparent calc(100% - 8px), var(--bgc) calc(100% - 8px));
+        background-color: var(--bgc);
     }
 
     @media (max-width: 800px) {

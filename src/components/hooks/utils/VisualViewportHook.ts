@@ -7,38 +7,6 @@ export function isIosStandalone() {
         (navigator as Navigator & { standalone?: boolean }).standalone === true);
 }
 
-// The painted surface must arrive within 4px of the top after initial paint.
-function installIosTopEdge() {
-    const surface = document.createElement("div");
-    surface.className = "atIosTopEdge";
-    surface.setAttribute("aria-hidden", "true");
-    document.body.insertBefore(surface, document.getElementById("root"));
-
-    let frame = 0;
-    const arrive = () => {
-        cancelAnimationFrame(frame);
-        surface.style.top = "5px";
-        frame = requestAnimationFrame(() => {
-            frame = requestAnimationFrame(() => {
-                surface.style.top = "4px";
-            });
-        });
-    };
-    const resume = () => {
-        if (document.visibilityState === "visible") arrive();
-    };
-
-    arrive();
-    window.addEventListener("pageshow", arrive);
-    document.addEventListener("visibilitychange", resume);
-    return () => {
-        cancelAnimationFrame(frame);
-        window.removeEventListener("pageshow", arrive);
-        document.removeEventListener("visibilitychange", resume);
-        surface.remove();
-    };
-}
-
 function editableFocused() {
     const element = document.activeElement;
     return element instanceof HTMLElement &&
@@ -52,7 +20,6 @@ export function useVisualViewport() {
         const mobile = window.matchMedia("(pointer: coarse)");
         const standalone = isIosStandalone();
         if (standalone) root.dataset.iosPwa = "true";
-        const removeTopEdge = standalone ? installIosTopEdge() : undefined;
 
         let closedHeight = window.innerHeight;
         let lastWidth = window.innerWidth;
@@ -114,7 +81,6 @@ export function useVisualViewport() {
             window.removeEventListener("pageshow", settle);
             document.removeEventListener("focusin", schedule);
             document.removeEventListener("focusout", settle);
-            removeTopEdge?.();
             delete root.dataset.iosPwa;
             delete root.dataset.atKeyboard;
             ["--vv-height", "--vv-top", "--at-app-height"].forEach(name => root.style.removeProperty(name));
