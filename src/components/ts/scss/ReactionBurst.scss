@@ -1,0 +1,54 @@
+.atReactionBurst {
+    position: fixed;
+    z-index: 15;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    animation: atReactionLifetime .68s ease both;
+
+    > span {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+        transform: translate(-50%, -50%);
+    }
+
+    .atReactionMain {
+        animation: atReactionMain .68s ease-out both;
+    }
+
+    .atReactionSmall {
+        animation: atReactionSmall .68s ease-out both;
+        &.left { --reaction-x: -42px; --reaction-y: -65px; }
+        &.right { --reaction-x: 46px; --reaction-y: -78px; }
+        &.center { --reaction-x: 7px; --reaction-y: -96px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        animation-duration: .22s;
+        .atReactionMain { animation: none; }
+        .atReactionSmall { display: none; }
+    }
+}
+
+@keyframes atReactionLifetime {
+    0%, 75% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+@keyframes atReactionMain {
+    0% { transform: translate(-50%, -50%) scale(.35); }
+    25% { transform: translate(-50%, -65%) scale(1.15); }
+    100% { transform: translate(-50%, -115%) scale(.85); }
+}
+
+@keyframes atReactionSmall {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(.3); }
+    30% { opacity: 1; }
+    100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--reaction-x)), calc(-50% + var(--reaction-y))) scale(.65);
+    }
+}

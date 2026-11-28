@@ -1,4 +1,5 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type MouseEvent } from "react";
+import { useSurfaceDoubleTap } from "../../../components/hooks/utils/useSurfaceDoubleTap";
 import VideoControls, { useDesktopVideoControls } from "../../../components/ts/VideoControls";
 import { firstFramePoster, videoPreviewSource } from "../../../components/ts/utils/videoPlayback";
 import type { Media, message } from "../../../components/context/ChatContext";
@@ -12,7 +13,7 @@ import TrafficImage from "../../../components/ts/TrafficImage";
 import { useSettings } from "../../../components/hooks/SettingsHook";
 import "../../../scss/Loading.scss";
 
-function MessageVideoPreview({ src, preload }: { src: string; preload: "metadata" | "none" }) {
+function MessageVideoPreview({ src, preload, onSurfaceClick }: { src: string; preload: "metadata" | "none"; onSurfaceClick: (event: MouseEvent<HTMLVideoElement>) => void }) {
     const videoRef = useRef<HTMLVideoElement>(null);
     const desktop = useDesktopVideoControls();
     const [resolved, setResolved] = useState(false);
@@ -31,6 +32,12 @@ function MessageVideoPreview({ src, preload }: { src: string; preload: "metadata
         <video ref={videoRef} src={videoPreviewSource(src, preload)} className={`messageFilePreview${preload === "metadata" && !resolved ? " messageMediaPending" : ""}`}
             preload={preload} controls={!desktop} playsInline poster={poster}
             style={{ aspectRatio: ratio }}
+            data-media-double-tap={desktop ? "true" : undefined}
+            onClick={event => {
+                if (desktop) onSurfaceClick(event);
+                else event.stopPropagation();
+            }}
+            onDoubleClick={event => event.stopPropagation()}
             onLoadedMetadata={event => {
                 const video = event.currentTarget;
                 // Keep controls usable even if Safari defers frame decoding.
@@ -48,13 +55,14 @@ function MessageVideoPreview({ src, preload }: { src: string; preload: "metadata
     </>;
 }
 
-export default function MessageFiles({files, m} : {files:Media[], m:message}) {
+export default function MessageFiles({files, m, onDoubleTap} : {files:Media[], m:message, onDoubleTap: (x: number, y: number) => void}) {
     const { t } = useTranslation("common");
-    const { autoLoadImages } = useSettings();
-    const { chatWith } = useChat()
+    const { autoLoadImages, messdb } = useSettings();
+    const { chatWith, activeHeader } = useChat()
     const { setBlackout } = useBlackout()
     const { user } = useUser()
-    const { openMenu } = useContextMenu()
+    const { openMenu, menu } = useContextMenu()
+    const doubleTap = useSurfaceDoubleTap(`${chatWith?.id}:${m.id}:${messdb}:${activeHeader}:${menu.visible}:${files.map(file => file.url).join("|")}`);
     
     const imageFiles = files.filter(file => /^(image|video)\//i.test(file.type || ""));
 
@@ -102,14 +110,28 @@ export default function MessageFiles({files, m} : {files:Media[], m:message}) {
         });
     };
 
+    const mediaClick = (event: MouseEvent<HTMLElement>, file: Media) => {
+        if (activeHeader === "choosing") { doubleTap.cancel(); return; }
+        event.stopPropagation();
+        if (menu.visible) { doubleTap.cancel(); return; }
+        if (m.isPending || m.id <= 0) { openImage(file); return; }
+        const x = event.clientX, y = event.clientY;
+        doubleTap.tap(event, () => openImage(file), () => onDoubleTap(x, y), target =>
+            target === event.currentTarget || target.matches("img.messageFilePreview, video.messageFilePreview:not([controls])")
+        );
+    };
+
     return (
         <div className={`messageFiles ${files.length === 1 ? "single" : ""}${files.every(file => !/^(image|video)\//i.test(file.type || "")) ? " documentsOnly" : ""}`}>
             {files.map((file, j) => {
                 const isImage = /^(image)\//i.test(file.type || "");
                 const isVideo = /^(video)\//i.test(file.type || "");
                 return (
-                    <div key={j} className={`messageFile${isVideo ? " videoFile" : !isImage ? " documentFile" : ""}`} data-context-menu="true"
+                    <div key={`${j}:${file.url}`} className={`messageFile${isVideo ? " videoFile" : !isImage ? " documentFile" : ""}`} data-context-menu="true"
+                        data-media-double-tap={isImage || isVideo ? "true" : undefined}
+                        onDoubleClick={event => { if (isImage || isVideo) event.stopPropagation(); }}
                         onContextMenu={event => {
+                            doubleTap.cancel();
                             event.preventDefault();
                             event.stopPropagation();
                             openMenu(event.clientX, event.clientY, "media", {
@@ -122,10 +144,7 @@ export default function MessageFiles({files, m} : {files:Media[], m:message}) {
                         }}
                     >
                         {isImage ? (
-                            <TrafficImage src={file.url} alt={file.name} mimeType={file.type} className="messageFilePreview" skeleton contextMenu onClick={event => {
-                                event.stopPropagation();
-                                openImage(file);
-                            }}
+                            <TrafficImage src={file.url} alt={file.name} mimeType={file.type} className="messageFilePreview" skeleton contextMenu onClick={event => mediaClick(event, file)}
                             onContextMenu={(e) => {
                                 e.preventDefault()
                                 e.stopPropagation()
@@ -140,7 +159,7 @@ export default function MessageFiles({files, m} : {files:Media[], m:message}) {
                             }}/>
                         ) : isVideo ? (
                             <MessageVideoPreview key={file.url} src={file.url}
-                                preload={autoLoadImages ? "metadata" : "none"}/>
+                                preload={autoLoadImages ? "metadata" : "none"} onSurfaceClick={event => mediaClick(event, file)}/>
                         ) : (
                             <a href={file.url} download={file.name} className="messageFileOther">
                                 {GetIconByType(file.name, file.type)}

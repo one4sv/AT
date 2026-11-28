@@ -16,6 +16,7 @@ import { useSettings } from "../../../components/hooks/SettingsHook";
 import { formatAppTime } from "../../../components/ts/utils/dateToStr";
 import ReactionIcon from "../../../components/ts/ReactionIcon";
 import ReactionPicker from "../../../components/ts/ReactionPicker";
+import ReactionBurst, { type ReactionBurstState } from "../../../components/ts/ReactionBurst";
 import { useChatMessageScroll } from "../../../components/hooks/utils/useChatMessageScroll";
 import MessageLinkContent from "./MessageLinkContent";
 import { sharedCompositionAttachment } from "../../../components/ts/utils/sharedComposition";
@@ -92,6 +93,8 @@ export default function Message({
     const reactionPopoverRef = useRef<HTMLDivElement>(null);
     const appearRef = useRef<HTMLDivElement>(null);
     const animateIn = useRef(Boolean(m.animateIn));
+    const [burst, setBurst] = useState<ReactionBurstState | null>(null);
+    const burstId = useRef(0);
 
     useLayoutEffect(
         () => {
@@ -180,6 +183,26 @@ export default function Message({
         };
     }, [contextReactionOpen, menuRef]);
 
+    const performDoubleAction = (x: number, y: number, animate: boolean) => {
+        if (isChose || menu.visible || m.isPending || m.id <= 0) return;
+        if (messdb === "reaction") {
+            void setReaction(m.id, emote, {
+                ensure: true,
+                onOptimistic: animate ? () => setBurst({ id: ++burstId.current, x, y, value: emote }) : undefined
+            });
+        } else if (messdb === "answer") {
+            setAnswer({
+                id: m.id.toString(),
+                sender: m.sender_name,
+                text: m.content,
+                previewText: m.content || (m.files && m.files.length > 0 ? `${m.files.length} mediafile` : t("chatUi.forwarded"))
+            });
+        } else if (messdb === "select") {
+            setActiveHeader("choosing");
+            setChosenMess(prev => prev.some(item => item.id === m.id) ? prev : [...prev, { id: m.id, text: m.content }]);
+        }
+    };
+
     const openContext = (x: number, y: number) => {
         const reaction = m.reactions.find(r => r.user_id === user.id);
         const isReacted = reaction ? reaction.reaction : "none";
@@ -241,33 +264,14 @@ export default function Message({
                 e.preventDefault();
                 openContext(e.clientX, e.clientY);
             }}
-            onDoubleClick={e => {
-                if (isChose) return;
-                e.preventDefault();
-                if (messdb === "reaction") {
-                    setReaction(m.id, emote);
-                } else if (messdb === "answer") {
-                    setAnswer(
-                        {
-                            id: m.id.toString(),
-                            sender: m.sender_name,
-                            text: m.content,
-                            previewText: m.content || (m.files && m.files?.length > 0 ? `${m.files?.length} mediafile` : t("chatUi.forwarded"))
-                        }
-                    );
-                } else if (messdb === "select") {
-                    setActiveHeader("choosing");
-                    if (!isChose) {
-                        setChosenMess(
-                            prev => [...prev, {
-                                id: m.id,
-                                text: m.content
-                            }]
-                        );
-                    }
-                }
+            onDoubleClick={event => {
+                if (isChose || menu.visible || !(event.target instanceof Element) ||
+                    event.target.closest("a, button, input, textarea, select, video, audio, [role=slider], [data-media-double-tap], .sharedEntityCard")) return;
+                event.preventDefault();
+                performDoubleAction(event.clientX, event.clientY, false);
             }}
         >
+            {burst && <ReactionBurst burst={burst} onDone={id => setBurst(current => current?.id === id ? null : current)}/>}
             {isChose && <div className="messChoseButt" style={{
                 opacity: isChose ? "1" : "0"
             }}>
@@ -313,7 +317,7 @@ export default function Message({
                         </>
                         : <MessageLinkContent text={m.content} search={searchMess} files={m.files} />}
                 </div>}
-                {m.files && m.files.length > 0 && !sharedWallpaperAttachment(m.content || "", m.files, window.location.origin) && !sharedCompositionAttachment(m.content || "", m.files, window.location.origin) && <MessageFiles files={m.files} m={m} />}
+                {m.files && m.files.length > 0 && !sharedWallpaperAttachment(m.content || "", m.files, window.location.origin) && !sharedCompositionAttachment(m.content || "", m.files, window.location.origin) && <MessageFiles files={m.files} m={m} onDoubleTap={(x, y) => performDoubleAction(x, y, true)} />}
                 {m.redirected_id && <div className="redirectedMess">
                     <div className="redirectSign">
                         <ShareFat weight="fill" />
@@ -326,7 +330,7 @@ export default function Message({
                     <div className="redirectText">
                         <MessageLinkContent text={m.redirected_content || ""} search={searchMess} files={m.redirected_files}/>
                     </div>
-                    {m.redirected_files && m.redirected_files.length > 0 && !sharedWallpaperAttachment(m.redirected_content || "", m.redirected_files, window.location.origin) && !sharedCompositionAttachment(m.redirected_content || "", m.redirected_files, window.location.origin) && <MessageFiles files={m.redirected_files} m={m} />}
+                    {m.redirected_files && m.redirected_files.length > 0 && !sharedWallpaperAttachment(m.redirected_content || "", m.redirected_files, window.location.origin) && !sharedCompositionAttachment(m.redirected_content || "", m.redirected_files, window.location.origin) && <MessageFiles files={m.redirected_files} m={m} onDoubleTap={(x, y) => performDoubleAction(x, y, true)} />}
                 </div>}
                 <div className="messageStatusBarDiv">
                     {isMy && chatWith ? m.isPending ? <div className="messageReadSign ">

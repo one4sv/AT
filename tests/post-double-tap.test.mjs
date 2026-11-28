@@ -25,8 +25,8 @@ test("pending tap is cancelled for scrolling, context menu, movement and route c
     }
     assert.match(hook, /Math.hypot\(pointer.clientX - second.x, pointer.clientY - second.y\) >= movementLimit/);
     assert.match(hook, /return \(\) => cancelPending\(current\)/);
-    const css = read("src/scss/Post.scss");
-    assert.match(css, /postReactionLifetime \.68s/);
+    const css = read("src/components/ts/scss/ReactionBurst.scss");
+    assert.match(css, /atReactionLifetime \.68s/);
     assert.match(css, /prefers-reduced-motion: reduce/);
     assert.match(css, /pointer-events: none/);
 });

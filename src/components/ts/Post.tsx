@@ -17,7 +17,7 @@ import { tags } from "./tags";
 import { planAvatarUrl } from "./utils/activityImage";
 import { toggleLike, withLike } from "./utils/toggleLike";
 import { useSurfaceDoubleTap } from "../hooks/utils/useSurfaceDoubleTap";
-import ReactionIcon from "./ReactionIcon";
+import ReactionBurst, { type ReactionBurstState } from "./ReactionBurst";
 import HighlightText from "./HighlightText";
 import AccPostMedia from "../../pages/Acc/utils/AccPostMedia";
 import formatCreated from "../../pages/Acc/utils/formatCreated";
@@ -46,7 +46,7 @@ export default function Post({ post: sourcePost, isMy, expanded = false, onLike,
     const navigate = useNavigate();
     const location = useLocation();
     const doubleTap = useSurfaceDoubleTap(location.key + ":" + sourcePost.id + ":" + expanded);
-    const [burst, setBurst] = useState<{ id: number; x: number; y: number } | null>(null);
+    const [burst, setBurst] = useState<ReactionBurstState | null>(null);
     const burstId = useRef(0);
     const divRef = useRef<HTMLDivElement>(null);
 
@@ -140,15 +140,14 @@ export default function Post({ post: sourcePost, isMy, expanded = false, onLike,
                     doubleTap.cancel();
                     return;
                 }
-                const bounds = event.currentTarget.getBoundingClientRect();
-                const position = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
+                const position = { x: event.clientX, y: event.clientY };
                 doubleTap.tap(event, () => navigate(postPath), () => {
                     if (!user.id) {
                         navigate("/sign");
                         return;
                     }
                     if (liking) return;
-                    const animate = () => setBurst({ id: ++burstId.current, ...position });
+                    const animate = () => setBurst({ id: ++burstId.current, ...position, value: "Heart" });
                     if (isLiked) animate();
                     else if (onLike) { onLike(); animate(); }
                     else void like(post.id, animate);
@@ -161,15 +160,7 @@ export default function Post({ post: sourcePost, isMy, expanded = false, onLike,
             }}
         >
             <div className={`Post ${isMobile ? "mobile" : ""}`}>
-                {burst && <div key={burst.id} className="postReactionBurst" aria-hidden="true"
-                    style={{ left: burst.x, top: burst.y }} onAnimationEnd={event => {
-                        if (event.target === event.currentTarget) setBurst(current => current?.id === burst.id ? null : current);
-                    }}>
-                    <span className="postReactionMain"><ReactionIcon value="Heart" size={58}/></span>
-                    <span className="postReactionSmall left"><ReactionIcon value="Heart" size={24}/></span>
-                    <span className="postReactionSmall right"><ReactionIcon value="Heart" size={30}/></span>
-                    <span className="postReactionSmall center"><ReactionIcon value="Heart" size={18}/></span>
-                </div>}
+                {burst && <ReactionBurst burst={burst} onDone={id => setBurst(current => current?.id === id ? null : current)}/>}
                 <div className="postHeader" data-context-menu="true" onContextMenu={event => {
                     event.preventDefault();
                     event.stopPropagation();

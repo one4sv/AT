@@ -91,7 +91,7 @@ export interface ChatContextType {
     setMessages: React.Dispatch<React.SetStateAction<message[]>>;
     searchMess: string;
     setSearchMess: React.Dispatch<React.SetStateAction<string>>;
-    setReaction: (mId: number, reaction: string) => Promise<void>;
+    setReaction: (mId: number, reaction: string, options?: { ensure?: boolean; onOptimistic?: () => void }) => Promise<void>;
     handleTyping: (id: string) => void;
     typingMap: Record<string, string[]>;
     stopTyping: () => void;
@@ -536,7 +536,7 @@ export const ChatProvider = ({
         },
         [ws, user.id, note, messNote, showNotification, navigate]
     );
-    const setReaction = async (mId: number, reaction: string) => {
+    const setReaction = async (mId: number, reaction: string, options?: { ensure?: boolean; onOptimistic?: () => void }) => {
         const userId = user.id;
         if (!userId || mId <= 0 || reactionPendingRef.current.has(mId)) return;
 
@@ -545,6 +545,10 @@ export const ChatProvider = ({
 
         const previousOwnReactions = (current.reactions || []).filter(r => r.user_id === userId);
         const wasReacted = previousOwnReactions.some(r => r.reaction === reaction);
+        if (options?.ensure && wasReacted) {
+            options.onOptimistic?.();
+            return;
+        }
         reactionPendingRef.current.add(mId);
 
         setMessages(prev => prev.map(message => {
@@ -557,6 +561,7 @@ export const ChatProvider = ({
         }));
 
         try {
+            if (!wasReacted) options?.onOptimistic?.();
             const response = await api.post("/reactions", { mId, reaction });
             if (!response.data?.success) throw new Error("Reaction was not saved");
         } catch (err) {

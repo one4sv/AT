@@ -1223,3 +1223,8 @@
         }
     }
 }
+
+.messageFile[data-media-double-tap] img.messageFilePreview,
+.messageFile.videoFile > video[data-media-double-tap] {
+    touch-action: manipulation;
+}
