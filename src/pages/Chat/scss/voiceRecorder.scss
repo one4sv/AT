@@ -1,0 +1,33 @@
+.voiceRecorder {
+    position: relative;
+    flex-shrink: 0;
+}
+.voiceRecorderPanel {
+    position: absolute;
+    z-index: 5;
+    right: 0;
+    bottom: calc(100% + .5dvh);
+    display: flex;
+    align-items: center;
+    gap: 2vw;
+    width: max-content;
+    max-width: 85vw;
+    padding: .5dvh 2vw;
+    border-radius: 24px;
+    background: var(--mc);
+    color: var(--tc);
+    border: 1px solid var(--block_border);
+    backdrop-filter: blur(var(--blur));
+    -webkit-backdrop-filter: blur(var(--blur));
+    > button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: transparent;
+        border: none;
+        color: var(--tc);
+        width: 4dvh;
+        height: 4dvh;
+        cursor: pointer;
+    }
+}

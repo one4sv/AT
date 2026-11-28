@@ -13,6 +13,7 @@ import { settingCommandCatalog, settingCommandSuggestions, resolveSettingCommand
 import { useTranslation } from "react-i18next";
 import TA from "../../../../components/ts/TA";
 import MediaDraft from "../../../../components/ts/MediaDraft";
+import VoiceRecorder from "./VoiceRecorder";
 import { Paperclip, PaperPlaneRightIcon, X, CheckCircleIcon, CalendarPlusIcon, CalendarIcon, ArticleIcon, UserCircleIcon, ChatsCircleIcon, UserPlusIcon, GearSixIcon } from "@phosphor-icons/react";
 import { useEffect, useRef, useState, type SetStateAction } from "react";
 import { useLocation, useNavigate, useParams } from "react-router";
@@ -1328,6 +1329,7 @@ export default function ChatTextArea({
             setFiles(prev => prev.filter((_, i) => i !== index - oldMedia.length));
         }
     };
+    const canRecordVoice = !chatLoading && !!chatWith && !!user.id && !mess.trim() && !files.length && !editing && !redirect && !forwardPost && !forwardMedia && !linkedEntity && !linkedGoal && !quickSending;
     const barOpen = linkedGoal !== null || linkedEntity !== null || forwardPost !== null || forwardMedia?.targetPath === location.pathname || files.length > 0 || answer !== null || editing !== null || redirect !== undefined;
 
     return (
@@ -1528,9 +1530,11 @@ export default function ChatTextArea({
                         />
                     </div>
                 </div>
-                <div ref={commandSendRef} className={quickSending ? "chatWriteTAButt quickSending" : "chatWriteTAButt"} onClick={handleSend}>
+                {canRecordVoice ? <VoiceRecorder key={draftKey} onFile={file => {
+                    if (routeRef.current === location.pathname) setFiles(previous => [...previous, file]);
+                }}/> : <div ref={commandSendRef} className={quickSending ? "chatWriteTAButt quickSending" : "chatWriteTAButt"} onClick={handleSend}>
                     <PaperPlaneRightIcon className="chatSend" weight="fill" />
-                </div>
+                </div>}
             </div>
             <input type="file" hidden ref={backgroundFileRef}
                 accept="image/jpeg,image/png,image/webp,image/gif,image/avif"

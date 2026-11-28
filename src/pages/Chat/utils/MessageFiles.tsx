@@ -122,14 +122,15 @@ export default function MessageFiles({files, m, onDoubleTap} : {files:Media[], m
     };
 
     return (
-        <div className={`messageFiles ${files.length === 1 ? "single" : ""}${files.every(file => !/^(image|video)\//i.test(file.type || "")) ? " documentsOnly" : ""}`}>
+        <div className={`messageFiles ${files.length === 1 ? "single" : ""}${files.every(file => !/^(image|video|audio)\//i.test(file.type || "")) ? " documentsOnly" : ""}`}>
             {files.map((file, j) => {
                 const isImage = /^(image)\//i.test(file.type || "");
                 const isVideo = /^(video)\//i.test(file.type || "");
+                const isAudio = /^audio\//i.test(file.type || "");
                 return (
-                    <div key={`${j}:${file.url}`} className={`messageFile${isVideo ? " videoFile" : !isImage ? " documentFile" : ""}`} data-context-menu="true"
+                    <div key={`${j}:${file.url}`} className={`messageFile${isVideo ? " videoFile" : isAudio ? " audioFile" : !isImage ? " documentFile" : ""}`} data-context-menu="true"
                         data-media-double-tap={isImage || isVideo ? "true" : undefined}
-                        onDoubleClick={event => { if (isImage || isVideo) event.stopPropagation(); }}
+                        onDoubleClick={event => { if (isImage || isVideo || isAudio) event.stopPropagation(); }}
                         onContextMenu={event => {
                             doubleTap.cancel();
                             event.preventDefault();
@@ -160,6 +161,8 @@ export default function MessageFiles({files, m, onDoubleTap} : {files:Media[], m
                         ) : isVideo ? (
                             <MessageVideoPreview key={file.url} src={file.url}
                                 preload={autoLoadImages ? "metadata" : "none"} onSurfaceClick={event => mediaClick(event, file)}/>
+                        ) : isAudio ? (
+                            <audio src={file.url} controls preload={autoLoadImages ? "metadata" : "none"} onClick={event => event.stopPropagation()}/>
                         ) : (
                             <a href={file.url} download={file.name} className="messageFileOther">
                                 {GetIconByType(file.name, file.type)}

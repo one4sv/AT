@@ -10,7 +10,7 @@ test("media taps own opening and message double action without native video cont
     assert.match(files, /if \(desktop\) onSurfaceClick\(event\);\s*else event\.stopPropagation\(\);/);
     assert.match(files, /controls=\{!desktop\} playsInline/);
     assert.match(files, /if \(activeHeader === "choosing"\) \{ doubleTap\.cancel\(\); return; \}/);
-    assert.match(files, /onDoubleClick=\{event => \{ if \(isImage \|\| isVideo\) event\.stopPropagation\(\); \}\}/);
+    assert.match(files, /onDoubleClick=\{event => \{ if \(isImage \|\| isVideo \|\| isAudio\) event\.stopPropagation\(\); \}\}/);
     assert.match(message, /<MessageFiles files=\{m\.redirected_files\} m=\{m\} onDoubleTap=/);
     assert.match(message, /messdb === "answer"/);
     assert.match(message, /messdb === "select"/);

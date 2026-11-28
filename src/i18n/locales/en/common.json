@@ -182,6 +182,16 @@
     "created": "created the group “{{name}}”"
   },
   "chatUi": {
+    "recordVoice": "Record voice",
+    "voicePermission": "Requesting microphone access…",
+    "voiceStop": "Finish recording",
+    "voicePause": "Pause",
+    "voiceResume": "Resume",
+    "voiceCancel": "Discard recording",
+    "voiceUnsupported": "Audio recording is not supported in this browser",
+    "voiceFailed": "Could not record audio. Check microphone permission.",
+    "voiceEmpty": "Recording is too short",
+    "voiceRecording": "Recording",
     "commandHelpBack": "Back",
     "commandHelpApply": "Apply",
     "shareGoal": "Share goal",

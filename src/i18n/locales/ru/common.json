@@ -182,6 +182,16 @@
     "created": "создал беседу «{{name}}»"
   },
   "chatUi": {
+    "recordVoice": "Записать голосовое",
+    "voicePermission": "Запрашиваем доступ к микрофону…",
+    "voiceStop": "Завершить запись",
+    "voicePause": "Пауза",
+    "voiceResume": "Продолжить",
+    "voiceCancel": "Удалить запись",
+    "voiceUnsupported": "Запись звука не поддерживается в этом браузере",
+    "voiceFailed": "Не удалось записать звук. Проверьте разрешение микрофона.",
+    "voiceEmpty": "Запись слишком короткая",
+    "voiceRecording": "Запись",
     "commandHelpBack": "Назад",
     "commandHelpApply": "Применить",
     "shareGoal": "Поделиться целью",

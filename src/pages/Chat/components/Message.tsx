@@ -131,7 +131,7 @@ export default function Message({
         !m.redirected_id && !m.habit_invite_habit_id && m.files.every(file => /^(image|video)\//i.test(file.type || ""));
     const hasVideo = [...(m.files ?? []), ...(m.redirected_files ?? [])].some(file => /^video\//i.test(file.type || ""));
     const documentOnly = !m.content?.trim() && !m.entity_type && !!m.files?.length &&
-        !m.redirected_id && !m.habit_invite_habit_id && m.files.every(file => !/^(image|video)\//i.test(file.type || ""));
+        !m.redirected_id && !m.habit_invite_habit_id && m.files.every(file => !/^(image|video|audio)\//i.test(file.type || ""));
     const entityOnly = !m.content?.trim() && !!m.entity_type && !!m.entity_id &&
         !m.files?.length && !m.redirected_id && !m.habit_invite_habit_id && !m.plan_invite_plan_id;
     const uniqueReactions = [...new Map((m.reactions || []).map(reaction => [reaction.user_id, reaction])).values()];

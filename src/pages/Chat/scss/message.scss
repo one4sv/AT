@@ -1228,3 +1228,16 @@
 .messageFile.videoFile > video[data-media-double-tap] {
     touch-action: manipulation;
 }
+
+.message:not(.mediaOnly) .messageFiles > .messageFile.audioFile {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: auto;
+    min-height: 6dvh;
+    aspect-ratio: auto;
+    box-shadow: none;
+    background: transparent;
+    > audio { width: 100%; min-width: 0; }
+}

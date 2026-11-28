@@ -3,15 +3,15 @@ export function videoPreviewSource(src: string, preload: "metadata" | "none") {
     return preload === "metadata" && !src.includes("#") ? src + "#t=0.001" : src;
 }
 
-export function pauseVideos(except?: HTMLVideoElement) {
-    document.querySelectorAll<HTMLVideoElement>("video").forEach(video => {
+export function pauseVideos(except?: HTMLMediaElement) {
+    document.querySelectorAll<HTMLMediaElement>("video, audio").forEach(video => {
         if (video !== except && !video.paused) video.pause();
     });
 }
 
 export function installVideoPlaybackGuard() {
     const play = (event: Event) => {
-        if (event.target instanceof HTMLVideoElement) pauseVideos(event.target);
+        if (event.target instanceof HTMLMediaElement) pauseVideos(event.target);
     };
     const filePicker = (event: Event) => {
         if (event.target instanceof HTMLInputElement && event.target.type === "file") pauseVideos();

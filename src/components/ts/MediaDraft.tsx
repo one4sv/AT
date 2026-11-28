@@ -37,6 +37,7 @@ export default function MediaDraft({ files, media = [], onRemove, disabled }: Me
                             playsInline
                             preload="metadata"
                         />
+                        : file.type?.startsWith("audio/") ? <audio src={file.url} controls preload="metadata"/>
                         : <span>
                             {GetIconByType(file.name, file.type || "")}{file.name}
                         </span>}
