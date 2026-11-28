@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from "react";
-import { Mic, Pause, Play, Square, X } from "lucide-react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { ArrowLeft, ArrowUp, Lock, Mic, Pause, Play, Square, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useNote } from "../../../../components/hooks/NoteHook";
+import { useSideMenu } from "../../../../components/hooks/SideMenuHook";
+import { voiceHoldDelay, voiceGestureAction } from "../../utils/voiceGesture";
 import { pauseVideos } from "../../../../components/ts/utils/videoPlayback";
 import "../../scss/voiceRecorder.scss";
 
@@ -10,11 +12,18 @@ const maxDuration = 600_000;
 const formats = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus"];
 const stopTracks = (stream: MediaStream | null) => stream?.getTracks().forEach(track => track.stop());
 
-export default function VoiceRecorder({ onFile }: { onFile: (file: File) => void }) {
+export default function VoiceRecorder({ onFile }: { onFile: (file: File, send: boolean) => void }) {
     const { t } = useTranslation("common");
     const { showNotification } = useNote();
+    const { dontHandle, dontHandleOther, setDontHandle, setDontHandleOther } = useSideMenu();
     const [phase, setPhase] = useState<Phase>("idle");
     const [elapsed, setElapsed] = useState(0);
+    const [held, setHeld] = useState(false);
+    const [locked, setLocked] = useState(false);
+    const gesture = useRef<{ id: number; x: number; y: number; started: boolean; locked: boolean; cancelled: boolean; timer: ReturnType<typeof setTimeout> } | null>(null);
+    const ownsGesture = useRef(false);
+    const suppressClick = useRef(false);
+    const sendOnStop = useRef(false);
     const phaseRef = useRef<Phase>("idle");
     const stream = useRef<MediaStream | null>(null);
     const recorder = useRef<MediaRecorder | null>(null);
@@ -41,13 +50,27 @@ export default function VoiceRecorder({ onFile }: { onFile: (file: File) => void
         stream.current = null;
         chunks.current = [];
     };
-    const cancel = () => { release(); change("idle"); setElapsed(0); };
-    const finish = () => {
+    const endGesture = () => {
+        if (gesture.current) clearTimeout(gesture.current.timer);
+        gesture.current = null;
+        if (ownsGesture.current) {
+            ownsGesture.current = false;
+            setDontHandle(false);
+            setDontHandleOther(false);
+        }
+    };
+    const cancel = () => {
+        sendOnStop.current = false;
+        if (gesture.current) { gesture.current.cancelled = true; clearTimeout(gesture.current.timer); }
+        release(); change("idle"); setElapsed(0); setHeld(false); setLocked(false);
+    };
+    const finish = (send = false) => {
         const current = recorder.current;
         if (!current || current.state === "inactive") return;
+        sendOnStop.current = send;
         accumulated.current = duration();
         change("stopping");
-        current.stop();
+        try { current.stop(); } catch { cancel(); latest.current.showNotification("error", latest.current.t("chatUi.voiceFailed")); }
     };
 
     const begin = async () => {
@@ -57,6 +80,7 @@ export default function VoiceRecorder({ onFile }: { onFile: (file: File) => void
             return;
         }
         const token = ++generation.current;
+        sendOnStop.current = false;
         change("requesting");
         try {
             const input = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -79,15 +103,18 @@ export default function VoiceRecorder({ onFile }: { onFile: (file: File) => void
                 const type = (chunks.current[0]?.type || current.mimeType).split(";")[0];
                 const blob = new Blob(chunks.current, { type });
                 const ms = duration();
+                const send = sendOnStop.current && !document.hidden;
+                sendOnStop.current = false;
+                if (gesture.current) gesture.current.cancelled = true;
                 release();
                 change("idle");
-                setElapsed(0);
+                setElapsed(0); setHeld(false); setLocked(false);
                 if (ms < 300 || !blob.size || !type.startsWith("audio/")) {
                     latest.current.showNotification("error", latest.current.t("chatUi.voiceEmpty"));
                     return;
                 }
                 const extension = type.includes("mp4") ? "m4a" : type.includes("ogg") ? "ogg" : "webm";
-                latest.current.onFile(new File([blob], "voice-" + Date.now() + "." + extension, { type }));
+                latest.current.onFile(new File([blob], "voice-" + Date.now() + "." + extension, { type }), send);
             };
             input.getAudioTracks().forEach(track => track.addEventListener("ended", () => {
                 if (generation.current === token) finish();
@@ -117,16 +144,69 @@ export default function VoiceRecorder({ onFile }: { onFile: (file: File) => void
         }
     };
 
+    const pointerDown = (event: PointerEvent<HTMLButtonElement>) => {
+        if (event.pointerType === "mouse") { suppressClick.current = false; return; }
+        if (!event.isPrimary || event.button !== 0) return;
+        // Once locked, a normal tap on stop must still work.
+        if (phaseRef.current !== "idle") { suppressClick.current = false; return; }
+        suppressClick.current = true;
+        if (gesture.current || dontHandle || dontHandleOther) return;
+        event.stopPropagation();
+        event.currentTarget.setPointerCapture(event.pointerId);
+        ownsGesture.current = true;
+        setDontHandle(true); setDontHandleOther(true);
+        const id = event.pointerId;
+        gesture.current = {
+            id, x: event.clientX, y: event.clientY, started: false, locked: false, cancelled: false,
+            timer: setTimeout(() => {
+                const current = gesture.current;
+                if (!current || current.id !== id || current.cancelled || document.hidden) return;
+                current.started = true;
+                setHeld(true);
+                void begin();
+            }, voiceHoldDelay)
+        };
+    };
+    const pointerMove = (event: PointerEvent<HTMLButtonElement>) => {
+        const current = gesture.current;
+        if (!current || current.id !== event.pointerId || current.cancelled || current.locked) return;
+        const action = voiceGestureAction(event.clientX - current.x, event.clientY - current.y, current.started);
+        if (action === "cancel") { cancel(); return; }
+        if (action === "lock" && phaseRef.current === "recording") {
+            current.locked = true; setHeld(false); setLocked(true);
+        }
+    };
+    const pointerUp = (event: PointerEvent<HTMLButtonElement>) => {
+        const current = gesture.current;
+        if (!current || current.id !== event.pointerId) return;
+        event.stopPropagation();
+        // Re-evaluate the final position, including a fast swipe with no move event.
+        pointerMove(event);
+        endGesture();
+        setHeld(false);
+        if (current.cancelled) return;
+        if (!current.started) { showNotification("info", t("chatUi.voiceHoldHint")); return; }
+        if (phaseRef.current === "requesting") { cancel(); return; }
+        if (!current.locked && phaseRef.current === "recording") finish(true);
+    };
+    const pointerCancel = (event: PointerEvent<HTMLButtonElement>) => {
+        if (gesture.current?.id !== event.pointerId) return;
+        endGesture();
+        cancel();
+    };
+
     useEffect(() => {
         const hidden = () => {
             if (!document.hidden) return;
+            endGesture(); setHeld(false);
+            sendOnStop.current = false;
             if (phaseRef.current === "requesting") cancel();
             else finish();
         };
         const escape = (event: KeyboardEvent) => {
-            if (event.key === "Escape" && phaseRef.current !== "idle") cancel();
+            if (event.key === "Escape" && (phaseRef.current !== "idle" || gesture.current)) { endGesture(); cancel(); }
         };
-        const pageHide = () => cancel();
+        const pageHide = () => { endGesture(); cancel(); };
         document.addEventListener("visibilitychange", hidden);
         document.addEventListener("keydown", escape);
         window.addEventListener("pagehide", pageHide);
@@ -134,7 +214,7 @@ export default function VoiceRecorder({ onFile }: { onFile: (file: File) => void
             document.removeEventListener("visibilitychange", hidden);
             document.removeEventListener("keydown", escape);
             window.removeEventListener("pagehide", pageHide);
-            release();
+            endGesture(); release();
         };
     }, []);
     useEffect(() => {
@@ -149,17 +229,27 @@ export default function VoiceRecorder({ onFile }: { onFile: (file: File) => void
 
     const seconds = Math.floor(elapsed / 1000);
     const time = Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
-    return <div className="voiceRecorder">
+    return <div className={`voiceRecorder${held ? " held" : ""}${locked ? " locked" : ""}`}>
         {phase !== "idle" && <div className="voiceRecorderPanel">
             <button type="button" aria-label={t("chatUi.voiceCancel")} onClick={cancel}><X/></button>
             <span role="status">{phase === "requesting" ? t("chatUi.voicePermission") : time}</span>
-            {(phase === "recording" || phase === "paused") && <button type="button" aria-label={t(phase === "paused" ? "chatUi.voiceResume" : "chatUi.voicePause")} onClick={togglePause}>
+            {held && !locked && phase === "recording" && <span className="voiceGestureHint"><ArrowLeft size={16}/>{t("chatUi.voiceSlideCancel")}<ArrowUp size={16}/>{t("chatUi.voiceSlideLock")}</span>}
+            {locked && <Lock size={16} aria-label={t("chatUi.voiceLocked")}/>}
+            {!held && (phase === "recording" || phase === "paused") && <button type="button" aria-label={t(phase === "paused" ? "chatUi.voiceResume" : "chatUi.voicePause")} onClick={togglePause}>
                 {phase === "paused" ? <Play/> : <Pause/>}
             </button>}
         </div>}
         <button type="button" className="chatWriteTAButt" aria-label={t(phase === "idle" ? "chatUi.recordVoice" : "chatUi.voiceStop")}
-            disabled={phase === "requesting" || phase === "stopping"}
-            onClick={() => phaseRef.current === "idle" ? void begin() : finish()}>
+            aria-disabled={phase === "requesting" || phase === "stopping"}
+            onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp}
+            onPointerCancel={pointerCancel} onLostPointerCapture={pointerCancel}
+            onKeyDown={() => { suppressClick.current = false; }}
+            onContextMenu={event => { event.preventDefault(); event.stopPropagation(); }}
+            onClick={() => {
+                if (suppressClick.current) { suppressClick.current = false; return; }
+                if (phaseRef.current === "idle") void begin();
+                else if (phaseRef.current === "recording" || phaseRef.current === "paused") finish();
+            }}>
             {phase === "idle" ? <Mic size={24}/> : <Square size={20}/>}
         </button>
     </div>;

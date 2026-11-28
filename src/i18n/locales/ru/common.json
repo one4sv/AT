@@ -182,6 +182,10 @@
     "created": "создал беседу «{{name}}»"
   },
   "chatUi": {
+    "voiceHoldHint": "Удерживайте микрофон для записи",
+    "voiceSlideCancel": "Отмена",
+    "voiceSlideLock": "Фиксация",
+    "voiceLocked": "Запись зафиксирована",
     "recordVoice": "Записать голосовое",
     "voicePermission": "Запрашиваем доступ к микрофону…",
     "voiceStop": "Завершить запись",

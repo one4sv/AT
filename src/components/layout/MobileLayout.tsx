@@ -58,6 +58,10 @@ export default function MobileLayout({ children }: LayoutProps) {
 
     const handleTouchStart = (e: React.TouchEvent) => {
         gesture.current = "none";
+        if (e.target instanceof Element && e.target.closest(".voiceRecorder")) {
+            gesture.current = "scroll";
+            return;
+        }
         if (location.pathname.startsWith("/wallpapers") || e.touches.length !== 1 || dontHandle || contextMenu.visible || blackout.seted) {
             gesture.current = "scroll";
             return;
@@ -79,7 +83,7 @@ export default function MobileLayout({ children }: LayoutProps) {
     };
 
     const handleTouchMove = (e: TouchEvent) => {
-        if ((e.target as Element).closest(".habitMenu, .scheduleDiv, .statsDivSlider, .seekBarWrapper")) return;
+        if ((e.target as Element).closest(".habitMenu, .scheduleDiv, .statsDivSlider, .seekBarWrapper, .voiceRecorder")) return;
         if (contextMenu.visible || blackout.seted || dontHandle ||
             e.touches.length !== 1 || gesture.current === "scroll") return;
 

@@ -182,6 +182,10 @@
     "created": "created the group “{{name}}”"
   },
   "chatUi": {
+    "voiceHoldHint": "Hold the microphone to record",
+    "voiceSlideCancel": "Cancel",
+    "voiceSlideLock": "Lock",
+    "voiceLocked": "Recording locked",
     "recordVoice": "Record voice",
     "voicePermission": "Requesting microphone access…",
     "voiceStop": "Finish recording",

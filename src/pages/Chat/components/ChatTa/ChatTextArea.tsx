@@ -1034,7 +1034,7 @@ export default function ChatTextArea({
             handleSend();
         }
     };
-    const handleSend = async () => {
+    const handleSend = async (voiceFile?: File) => {
         if (!editing && /^\/help\s*$/i.test(mess)) { rememberCommand("/help"); openCommandHelp(); return; }
         if (savedChat && !editing && /^\/todo$/i.test(mess.trim())) { rememberCommand("/todo"); commitCommand("todo"); return; }
         if (shareLoading) return;
@@ -1184,11 +1184,11 @@ export default function ChatTextArea({
         const currentDraftKey = draftKey;
         const trimmedMess = [presetUrl ?? mess.trim(), linkedGoal?.url || "", currentPost ? new URL("/post/" + currentPost.id, window.location.origin).href : ""].filter(Boolean).join("\n\n");
         const currentEntity = linkedEntity ? { type: linkedEntity.type, id: linkedEntity.id } : null;
-        const hasContent = trimmedMess || files.length > 0 || editing && oldMedia.length > 0 || redirect || currentEntity;
+        const hasContent = trimmedMess || voiceFile || files.length > 0 || editing && oldMedia.length > 0 || redirect || currentEntity;
         if (!(nick || id) || !hasContent) return;
         sending.current = true;
         // Сохраняем текущие значения перед очисткой
-        const currentFiles = wallpaperFile ? [wallpaperFile] : [...files];
+        const currentFiles = voiceFile ? [voiceFile] : wallpaperFile ? [wallpaperFile] : [...files];
         const currentAnswer = answer;
         const currentRedirect = redirect;
         const currentShowNames = showNames;
@@ -1530,9 +1530,11 @@ export default function ChatTextArea({
                         />
                     </div>
                 </div>
-                {canRecordVoice ? <VoiceRecorder key={draftKey} onFile={file => {
-                    if (routeRef.current === location.pathname) setFiles(previous => [...previous, file]);
-                }}/> : <div ref={commandSendRef} className={quickSending ? "chatWriteTAButt quickSending" : "chatWriteTAButt"} onClick={handleSend}>
+                {canRecordVoice ? <VoiceRecorder key={draftKey} onFile={(file, send) => {
+                    if (routeRef.current !== location.pathname) return;
+                    if (send && canRecordVoice && !sending.current) void handleSend(file);
+                    else setFiles(previous => [...previous, file]);
+                }}/> : <div ref={commandSendRef} className={quickSending ? "chatWriteTAButt quickSending" : "chatWriteTAButt"} onClick={() => void handleSend()}>
                     <PaperPlaneRightIcon className="chatSend" weight="fill" />
                 </div>}
             </div>

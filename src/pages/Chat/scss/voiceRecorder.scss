@@ -31,3 +31,20 @@
         cursor: pointer;
     }
 }
+
+.voiceRecorder > .chatWriteTAButt {
+    touch-action: none;
+    -webkit-touch-callout: none;
+    user-select: none;
+}
+.voiceGestureHint {
+    display: flex;
+    align-items: center;
+    gap: 1vw;
+    font-size: 12px;
+    white-space: nowrap;
+}
+@media (max-width: 800px) {
+    .voiceRecorderPanel { gap: 1vw; }
+    .voiceGestureHint { white-space: normal; }
+}
