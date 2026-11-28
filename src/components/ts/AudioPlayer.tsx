@@ -1,0 +1,131 @@
+import { useEffect, useId, useRef, useState } from "react";
+import { Pause, Play, RotateCcw } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import SeekBar from "../../pages/Settings/components/SeekBar";
+import { readAudioWaveform, type AudioWaveform } from "./utils/audioWaveform";
+import "../../pages/Settings/scss/seekbar.scss";
+import "./scss/AudioPlayer.scss";
+
+const rates = [1, 1.5, 2];
+const formatTime = (value: number) => {
+    const seconds = Math.floor(Number.isFinite(value) ? Math.max(0, value) : 0);
+    return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+};
+
+export default function AudioPlayer({ src, name, preload = "none", disabled = false }: {
+    src: string; name: string; preload?: "metadata" | "none"; disabled?: boolean;
+}) {
+    const { t } = useTranslation("common");
+    const id = useId();
+    const audioRef = useRef<HTMLAudioElement>(null);
+    const analysis = useRef<AbortController | null>(null);
+    const attempted = useRef(false);
+    const [waveform, setWaveform] = useState<AudioWaveform>();
+    const [state, setState] = useState({ paused: true, duration: 0, time: 0, rate: 1 });
+    const [failed, setFailed] = useState(false);
+    const [waiting, setWaiting] = useState(false);
+
+    useEffect(() => {
+        const audio = audioRef.current;
+        if (!audio) return;
+        const sync = () => {
+            setState({ paused: audio.paused, duration: Number.isFinite(audio.duration) ? audio.duration : 0,
+                time: audio.currentTime || 0, rate: audio.playbackRate });
+        };
+        const error = () => { setFailed(true); setWaiting(false); sync(); };
+        const buffer = () => setWaiting(!audio.paused);
+        const ready = () => { setWaiting(false); sync(); };
+        const events = ["play", "pause", "timeupdate", "loadedmetadata", "durationchange", "ratechange", "ended", "emptied"];
+        events.forEach(event => audio.addEventListener(event, sync));
+        audio.addEventListener("error", error);
+        audio.addEventListener("waiting", buffer);
+        audio.addEventListener("playing", ready);
+        audio.addEventListener("pause", ready);
+        audio.addEventListener("canplay", ready);
+        audio.addEventListener("ended", ready);
+        sync();
+        return () => {
+            analysis.current?.abort();
+            analysis.current = null;
+            attempted.current = false;
+            audio.pause();
+            events.forEach(event => audio.removeEventListener(event, sync));
+            audio.removeEventListener("error", error);
+            audio.removeEventListener("waiting", buffer);
+            audio.removeEventListener("playing", ready);
+            audio.removeEventListener("pause", ready);
+            audio.removeEventListener("canplay", ready);
+            audio.removeEventListener("ended", ready);
+        };
+    }, [src]);
+
+    const analyze = (audio: HTMLAudioElement) => {
+        if (attempted.current || disabled || audioRef.current !== audio || !audio.isConnected || audio.paused) return;
+        // Unknown-length ordinary audio is not analyzed. Recorder WebM often
+        // reports Infinity until decoded; only our bounded recordings use this fallback.
+        if (Number.isFinite(audio.duration) ? audio.duration > 600 : !/^voice-\d+\.(m4a|webm|ogg)$/i.test(name)) return;
+        attempted.current = true;
+        const controller = new AbortController();
+        analysis.current = controller;
+        void readAudioWaveform(src, controller.signal).then(result => {
+            if (!controller.signal.aborted && result) setWaveform(result);
+        }).catch(() => { /* Audio playback remains independent of waveform decoding. */ });
+    };
+    const toggle = () => {
+        const audio = audioRef.current;
+        if (!audio || disabled) return;
+        if (!audio.paused && !failed) { audio.pause(); return; }
+        if (failed) {
+            setFailed(false);
+            audio.load();
+        }
+        // Keep play in the trusted click, not behind fetch/decode.
+        void audio.play().then(() => analyze(audio)).catch(error => {
+            if (audioRef.current !== audio || !audio.isConnected || error?.name === "AbortError") return;
+            setFailed(true); setWaiting(false);
+        });
+    };
+    const duration = state.duration || waveform?.duration || 0;
+    const seek = (value: number) => {
+        const audio = audioRef.current;
+        if (!audio || disabled || !duration) return;
+        try { audio.currentTime = Math.max(0, Math.min(duration, value)); } catch { /* Not yet seekable. */ }
+    };
+    const rate = () => {
+        const audio = audioRef.current;
+        if (audio && !disabled) audio.playbackRate = rates[(rates.indexOf(audio.playbackRate) + 1) % rates.length];
+    };
+    const progress = duration ? Math.max(0, Math.min(1, state.time / duration)) : 0;
+
+    return <div className="atAudioPlayer" onClick={event => { if (!disabled) event.stopPropagation(); }}
+        onDoubleClick={event => event.stopPropagation()}>
+        <audio ref={audioRef} src={src} preload={preload}/>
+        <button type="button" className="atAudioPlay" disabled={disabled} aria-label={t(failed ? "chatUi.audioRetry" : state.paused ? "video.play" : "video.pause")}
+            onClick={toggle} aria-busy={waiting}>
+            {failed ? <RotateCcw size={20}/> : state.paused ? <Play size={21} fill="currentColor"/> : <Pause size={21} fill="currentColor"/>}
+        </button>
+        <div className="atAudioContent">
+            <div className={`atAudioTrack${waveform?.bars.length ? " hasWaveform" : ""}`}
+                role="slider" tabIndex={disabled || !duration ? -1 : 0} aria-label={t("video.seek")}
+                aria-valuemin={0} aria-valuemax={duration} aria-valuenow={Math.min(duration, state.time)}
+                aria-disabled={disabled || !duration}
+                onKeyDown={event => {
+                    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+                    event.preventDefault(); event.stopPropagation();
+                    seek(state.time + (event.key === "ArrowLeft" ? -5 : 5));
+                }}>
+                <SeekBar id={id} min={0} max={duration || 1} value={Math.min(duration, state.time)} step={.1}
+                    disabled={disabled || !duration} onChange={seek}/>
+                {!!waveform?.bars.length && <div className="atAudioWaveform" aria-hidden="true">
+                    {waveform.bars.map((bar, index) => <span key={index} className={(index + .5) / waveform.bars.length <= progress ? "played" : ""}
+                        style={{ height: `${Math.max(10, bar * 100)}%` }}/>)}
+                </div>}
+            </div>
+            <div className="atAudioInfo">
+                <span>{formatTime(state.time)} / {duration ? formatTime(duration) : "–:––"}</span>
+                {failed && <span role="alert" className="atAudioError">{t("chatUi.audioLoadFailed")}</span>}
+                <button type="button" disabled={disabled} aria-label={t("video.speed")} onClick={rate}>{state.rate}×</button>
+            </div>
+        </div>
+    </div>;
+}

@@ -182,6 +182,9 @@
     "created": "создал беседу «{{name}}»"
   },
   "chatUi": {
+    "audioLoadFailed": "Не удалось воспроизвести аудио",
+    "audioRetry": "Повторить",
+    "audioWaveform": "Звуковая волна",
     "voiceHoldHint": "Удерживайте микрофон для записи",
     "voiceSlideCancel": "Отмена",
     "voiceSlideLock": "Фиксация",

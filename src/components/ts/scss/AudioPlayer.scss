@@ -1,0 +1,80 @@
+.atAudioPlayer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 4px 6px;
+    color: inherit;
+    > audio { display: none; }
+    button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        color: inherit;
+        cursor: pointer;
+        background: transparent;
+        &:disabled { pointer-events: none; opacity: .65; }
+    }
+    .atAudioPlay {
+        width: 40px;
+        height: 40px;
+        flex: 0 0 40px;
+        border-radius: 50%;
+        background: var(--accent_highlight);
+        padding: 0;
+    }
+    .atAudioContent { flex: 1; min-width: 0; }
+    .atAudioTrack {
+        position: relative;
+        .seekBarWrapper {
+            box-sizing: border-box;
+            width: 100%;
+            background: transparent;
+            padding: 0;
+            height: 30px;
+            justify-content: center;
+        }
+        .seekBarLine {
+            width: 100%;
+            height: 4px;
+            background: currentColor;
+            background: color-mix(in srgb, currentColor 25%, transparent);
+        }
+        .seekBarFill, .seekBarDot { background: currentColor; }
+        .seekBarDot { width: 8px; height: 8px; }
+        .seekBarHoverValue, .seekBarCurrent { display: none; }
+        &.hasWaveform {
+            .seekBarLine { height: 30px; background: transparent; }
+            .seekBarFill, .seekBarDot { visibility: hidden; }
+        }
+    }
+    .atAudioWaveform {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        pointer-events: none;
+        > span {
+            flex: 1;
+            min-width: 0;
+            border-radius: 999px;
+            background: currentColor;
+            opacity: .32;
+            &.played { opacity: 1; }
+        }
+    }
+    .atAudioInfo {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        justify-content: space-between;
+        min-width: 0;
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+        > button { padding: 2px 5px; border-radius: 10px; background: var(--accent_highlight); }
+        .atAudioError { overflow-wrap: anywhere; }
+    }
+}

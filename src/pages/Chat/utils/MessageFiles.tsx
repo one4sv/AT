@@ -1,6 +1,7 @@
 import { useRef, useState, type MouseEvent } from "react";
 import { useSurfaceDoubleTap } from "../../../components/hooks/utils/useSurfaceDoubleTap";
 import VideoControls, { useDesktopVideoControls } from "../../../components/ts/VideoControls";
+import AudioPlayer from "../../../components/ts/AudioPlayer";
 import { firstFramePoster, videoPreviewSource } from "../../../components/ts/utils/videoPlayback";
 import type { Media, message } from "../../../components/context/ChatContext";
 import { useTranslation } from "react-i18next";
@@ -162,7 +163,7 @@ export default function MessageFiles({files, m, onDoubleTap} : {files:Media[], m
                             <MessageVideoPreview key={file.url} src={file.url}
                                 preload={autoLoadImages ? "metadata" : "none"} onSurfaceClick={event => mediaClick(event, file)}/>
                         ) : isAudio ? (
-                            <audio src={file.url} controls preload={autoLoadImages ? "metadata" : "none"} onClick={event => event.stopPropagation()}/>
+                            <AudioPlayer key={file.url} src={file.url} name={file.name} preload={autoLoadImages ? "metadata" : "none"} disabled={activeHeader === "choosing"}/>
                         ) : (
                             <a href={file.url} download={file.name} className="messageFileOther">
                                 {GetIconByType(file.name, file.type)}

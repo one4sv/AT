@@ -45,13 +45,14 @@
     }
 }
 
-.mediaDraftItem:has(> audio) {
+.mediaDraftItem:has(> .atAudioPlayer) {
     display: flex;
     align-items: center;
     width: min(65vw, 340px);
     max-width: 100%;
-    height: 7dvh;
+    height: auto;
+    min-height: 7dvh;
     padding-inline-end: 4dvh;
     box-sizing: border-box;
-    > audio { width: 100%; min-width: 0; }
+    > .atAudioPlayer { width: 100%; min-width: 0; }
 }

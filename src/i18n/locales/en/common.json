@@ -182,6 +182,9 @@
     "created": "created the group “{{name}}”"
   },
   "chatUi": {
+    "audioLoadFailed": "Could not play audio",
+    "audioRetry": "Retry",
+    "audioWaveform": "Waveform",
     "voiceHoldHint": "Hold the microphone to record",
     "voiceSlideCancel": "Cancel",
     "voiceSlideLock": "Lock",

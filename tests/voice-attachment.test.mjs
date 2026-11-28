@@ -13,7 +13,7 @@ test("voice attachment uses explicit recording, cleanup and existing composer qu
     assert.match(recorder, /latest\.current\.onFile\(new File/);
     assert.match(chat, /<VoiceRecorder key=\{draftKey\}/);
     assert.match(chat, /setFiles\(previous => \[\.\.\.previous, file\]\)/);
-    assert.match(read("src/components/ts/MediaDraft.tsx"), /<audio src=\{file\.url\} controls/);
-    assert.match(read("src/pages/Chat/utils/MessageFiles.tsx"), /<audio src=\{file\.url\} controls/);
+    assert.match(read("src/components/ts/MediaDraft.tsx"), /<AudioPlayer key=\{file\.url\} src=\{file\.url\}/);
+    assert.match(read("src/pages/Chat/utils/MessageFiles.tsx"), /<AudioPlayer key=\{file\.url\} src=\{file\.url\}/);
     assert.match(read("src/components/ts/utils/videoPlayback.ts"), /querySelectorAll<HTMLMediaElement>\("video, audio"\)/);
 });

@@ -1239,7 +1239,7 @@
     aspect-ratio: auto;
     box-shadow: none;
     background: transparent;
-    > audio { width: 100%; min-width: 0; }
+    > .atAudioPlayer { width: 100%; min-width: 0; }
 }
 
 .messageText a[href],

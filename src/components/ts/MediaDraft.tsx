@@ -5,6 +5,7 @@ import type { Media } from "../context/ChatContext";
 import GetIconByType from "../../pages/Chat/utils/getIconByType";
 import "../../scss/MediaDraft.scss";
 import useImagePreview from "../hooks/utils/useImagePreview";
+import AudioPlayer from "./AudioPlayer";
 
 interface MediaDraftProps {
     files: File[];
@@ -37,7 +38,7 @@ export default function MediaDraft({ files, media = [], onRemove, disabled }: Me
                             playsInline
                             preload="metadata"
                         />
-                        : file.type?.startsWith("audio/") ? <audio src={file.url} controls preload="metadata"/>
+                        : file.type?.startsWith("audio/") ? <AudioPlayer key={file.url} src={file.url} name={file.name} preload="metadata"/>
                         : <span>
                             {GetIconByType(file.name, file.type || "")}{file.name}
                         </span>}
