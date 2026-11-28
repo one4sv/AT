@@ -110,8 +110,7 @@ body {
     }
 }
 
-.smHeaderBackdrop,
-.atIosStatusBarColor {
+.smHeaderBackdrop {
     display: none;
 }
 
@@ -120,10 +119,10 @@ body {
    interactive content consumes safe-area space; glass remains full bleed. */
 html[data-ios-pwa="true"] {
     --at-safe-top: env(safe-area-inset-top, 0px);
-    // Use the system safe area without extra header clearance.
-    --at-header-gap: 0px;
+    // iOS system status-bar blur extends below the reported safe area.
+    --at-header-gap: 20px;
     --at-header-top: calc(var(--at-safe-top) + var(--at-header-gap));
-    --at-page-header-gap: 0px;
+    --at-page-header-gap: 20px;
     --at-page-header-top: calc(var(--at-safe-top) + var(--at-page-header-gap));
     --at-safe-bottom: env(safe-area-inset-bottom, 0px);
     --at-bottom-dock: max(4px, var(--at-safe-bottom));
@@ -135,20 +134,6 @@ html[data-ios-pwa="true"] {
     body, #root {
         height: 100vh;
         min-height: 0;
-    }
-
-    // WebKit samples the frontmost fixed container at the top center.
-    // A real opaque background is intentional; no gradient or text clipping.
-    body > .atIosStatusBarColor {
-        display: block;
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: 12px;
-        z-index: 2147483647;
-        pointer-events: none;
-        background-color: var(--bgc);
     }
 
     @media (max-width: 800px) {

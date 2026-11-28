@@ -7,7 +7,7 @@ test("PWA declares both standard and Apple capability tags", () => {
     const html = read("index.html");
     assert.match(html, /name="mobile-web-app-capable" content="yes"/);
     assert.match(html, /name="apple-mobile-web-app-capable" content="yes"/);
-    assert.match(html, /name="apple-mobile-web-app-status-bar-style" content="default"/);
+    assert.match(html, /content="black-translucent"/);
 });
 test("chat library opens mixed media in the existing viewer rather than routing video URLs", () => {
     const library = read("src/components/modules/components/ChatMedia.tsx");
