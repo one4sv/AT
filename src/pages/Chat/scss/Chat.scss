@@ -197,3 +197,10 @@
         width: 98%;
     }
 }
+
+/* Reserve the lock target above the microphone; keep goDown reachable above it. */
+.chatTAWrapper > .chatComposerLayer:has(.voiceRecorder.active) > .goDown {
+    bottom: calc(100% + 10dvh);
+}
+.chatTAWrapper > .chatComposerLayer > .goDown { transition: bottom 320ms cubic-bezier(.2,.8,.2,1); }
+@media (prefers-reduced-motion: reduce) { .chatTAWrapper > .chatComposerLayer > .goDown { transition: none; } }

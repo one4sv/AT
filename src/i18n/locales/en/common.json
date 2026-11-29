@@ -182,6 +182,7 @@
     "created": "created the group “{{name}}”"
   },
   "chatUi": {
+    "voiceListened": "Listened",
     "voiceRecipientListened": "Listened by a recipient",
     "voiceMessage": "Voice message",
     "voiceUnlistened": "Not listened",

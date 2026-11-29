@@ -56,3 +56,9 @@
     box-sizing: border-box;
     > .atAudioPlayer { width: 100%; min-width: 0; }
 }
+
+.chatWriteBar > .mediaDraft.voiceDraft {
+    box-sizing: border-box;
+    width: 100%;
+    > .mediaDraftItem { width: 100%; max-width: 100%; flex: 1 1 auto; }
+}

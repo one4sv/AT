@@ -1249,3 +1249,18 @@
 .message .habitInvitationHabit {
     touch-action: manipulation;
 }
+
+/* Only a standalone voice bubble expands; mixed attachments keep their layout. */
+.message.voiceOnly {
+    width: min(30vw, 340px);
+    transition: width 320ms cubic-bezier(.2,.8,.2,1);
+    &:has(.voicePlayer.playing) { width: min(40vw, 520px); }
+    > .messageFiles { width: 100%; }
+    @media (max-width: 800px) {
+        width: min(72vw, 340px);
+        &:has(.voicePlayer.playing) { width: min(86vw, 520px); }
+    }
+}
+.voiceReceipt { display: inline-block; flex: 0 0 6px; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .9; }
+.voiceReceipt.listened { opacity: .4; }
+@media (prefers-reduced-motion: reduce) { .message.voiceOnly { transition: none; } }

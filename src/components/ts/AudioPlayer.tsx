@@ -14,10 +14,10 @@ const formatTime = (value: number) => {
     return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
 };
 
-export default function AudioPlayer({ src, name, preload = "none", disabled = false, voice, unlistened, onListened, recipientListened, messageId }: {
+export default function AudioPlayer({ src, name, preload = "none", disabled = false, voice, unlistened, onListened, messageId }: {
     src: string; name: string; preload?: "metadata" | "none"; disabled?: boolean;
     voice?: VoiceMetadata; unlistened?: boolean; onListened?: () => Promise<boolean>;
-    recipientListened?: boolean; messageId?: number;
+    messageId?: number;
 }) {
     const { t } = useTranslation("common");
     const id = useId();
@@ -161,13 +161,14 @@ export default function AudioPlayer({ src, name, preload = "none", disabled = fa
     };
     const progress = duration ? Math.max(0, Math.min(1, state.time / duration)) : 0;
 
-    return <div ref={playerRef} className="atAudioPlayer" data-voice-unlistened={voice && unlistened ? "true" : undefined} onClick={event => { if (!disabled) event.stopPropagation(); }}
+    return <div ref={playerRef} className={`atAudioPlayer${voice ? " voicePlayer" : ""}${state.paused ? "" : " playing"}`} data-voice-unlistened={voice && unlistened ? "true" : undefined} onClick={event => { if (!disabled) event.stopPropagation(); }}
         onDoubleClick={event => event.stopPropagation()}>
         <audio ref={audioRef} src={src} preload={preload}/>
         <button type="button" className="atAudioPlay" disabled={disabled} aria-label={t(failed ? "chatUi.audioRetry" : state.paused ? "video.play" : "video.pause")}
             onClick={toggle} aria-busy={waiting}>
             {failed ? <RotateCcw size={20}/> : state.paused ? <Play size={21} fill="currentColor"/> : <Pause size={21} fill="currentColor"/>}
         </button>
+        <button type="button" className="atAudioSpeed" disabled={disabled} aria-label={t("video.speed")} onClick={rate}>{state.rate}×</button>
         <div className="atAudioContent">
             <div className={`atAudioTrack${waveform?.bars.length ? " hasWaveform" : ""}`}
                 role="slider" tabIndex={disabled || !duration ? -1 : 0} aria-label={t("video.seek")}
@@ -186,10 +187,8 @@ export default function AudioPlayer({ src, name, preload = "none", disabled = fa
                 </div>}
             </div>
             <div className="atAudioInfo">
-                <span>{voice && <span className="atVoiceLabel">{t("chatUi.voiceMessage")} · </span>}{formatTime(state.time)} / {duration ? formatTime(duration) : "–:––"}{unlistened && <span className="atVoiceUnread" aria-label={t("chatUi.voiceUnlistened")} title={t("chatUi.voiceUnlistened")}/>}</span>
-                {recipientListened !== undefined && <span title={t(recipientListened ? "chatUi.voiceRecipientListened" : "chatUi.voiceUnlistened")} aria-label={t(recipientListened ? "chatUi.voiceRecipientListened" : "chatUi.voiceUnlistened")}>{recipientListened ? "✓" : "○"}</span>}
+                <span>{voice && <span className="atVoiceLabel">{t("chatUi.voiceMessage")} · </span>}{formatTime(state.time)} / {duration ? formatTime(duration) : "–:––"}</span>
                 {failed && <span role="alert" className="atAudioError">{t("chatUi.audioLoadFailed")}</span>}
-                <button type="button" disabled={disabled} aria-label={t("video.speed")} onClick={rate}>{state.rate}×</button>
             </div>
         </div>
     </div>;

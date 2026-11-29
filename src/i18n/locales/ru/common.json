@@ -182,6 +182,7 @@
     "created": "создал беседу «{{name}}»"
   },
   "chatUi": {
+    "voiceListened": "Прослушано",
     "voiceRecipientListened": "Прослушано получателем",
     "voiceMessage": "Голосовое",
     "voiceUnlistened": "Не прослушано",

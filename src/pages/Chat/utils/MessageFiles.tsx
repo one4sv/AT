@@ -179,7 +179,6 @@ export default function MessageFiles({files, m, onDoubleTap} : {files:Media[], m
                                 voice={file.kind === "voice" && file.duration_ms ? {kind:"voice", duration_ms:file.duration_ms, waveform:file.waveform ?? []} : undefined}
                                 unlistened={file.kind === "voice" && m.sender_id !== user.id && !m.voice_listened && !m.isPending}
                                 onListened={file.kind === "voice" && m.sender_id !== user.id && !m.voice_listened && !m.isPending ? markListened : undefined}
-                                recipientListened={file.kind === "voice" && m.sender_id === user.id && !m.isPending ? !!m.voice_listened_by_recipient : undefined}
                                 messageId={m.id}/>
                         ) : (
                             <a href={file.url} download={file.name} className="messageFileOther">

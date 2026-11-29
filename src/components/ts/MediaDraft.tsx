@@ -28,7 +28,7 @@ export default function MediaDraft({ files, media = [], onRemove, disabled }: Me
     if (!items.length) return null;
 
     return (
-        <div className="mediaDraft">
+        <div className={`mediaDraft${items.length === 1 && items[0].kind === "voice" ? " voiceDraft" : ""}`}>
             {items.map((file, index) => <div className="mediaDraftItem" key={file.url}>
                 {file.type?.startsWith("image/") || /\.(png|jpe?g|gif|webp|avif)(?:[?#]|$)/i.test(file.url)
                     ? <img src={file.url} alt={file.name} onClick={event => openImage(file, event)} />

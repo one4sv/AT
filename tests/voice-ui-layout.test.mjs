@@ -1,0 +1,20 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const read = path => readFileSync(new URL("../"+path,import.meta.url),"utf8");
+test("voice draft width and playback status stay in their respective surfaces",()=>{
+ const player=read("src/components/ts/AudioPlayer.tsx");
+ assert.ok(player.indexOf('className="atAudioSpeed"') < player.indexOf('className="atAudioContent"'));
+ assert.doesNotMatch(player,/recipientListened/);
+ assert.match(read("src/scss/MediaDraft.scss"),/\.mediaDraft\.voiceDraft/);
+ assert.match(read("src/pages/Chat/scss/message.scss"),/\.message\.voiceOnly/);
+ assert.match(read("src/pages/Chat/components/Message.tsx"),/messTime[^\n]+\n\s+\{voiceReceipt/);
+});
+test("voice gesture controls remain separate from scroll button",()=>{
+ const recorder=read("src/pages/Chat/components/ChatTa/VoiceRecorder.tsx");
+ assert.match(recorder,/className="voiceLock"/);
+ assert.match(recorder,/voiceDragOrb/);
+ assert.doesNotMatch(recorder,/ArrowLeft|ArrowUp/);
+ assert.match(recorder,/onLostPointerCapture=\{pointerCancel\}/);
+ assert.match(read("src/pages/Chat/scss/Chat.scss"),/:has\(\.voiceRecorder\.active\) > \.goDown/);
+});

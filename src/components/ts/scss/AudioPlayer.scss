@@ -25,6 +25,7 @@
         background: var(--accent_highlight);
         padding: 0;
     }
+    .atAudioSpeed { flex: 0 0 auto; min-width: 32px; height: 26px; padding: 2px 5px; border-radius: 24px; background: var(--accent_highlight); font-variant-numeric: tabular-nums; }
     .atAudioContent { flex: 1; min-width: 0; }
     .atAudioTrack {
         position: relative;
@@ -74,7 +75,6 @@
         min-width: 0;
         font-size: 12px;
         font-variant-numeric: tabular-nums;
-        > button { padding: 2px 5px; border-radius: 10px; background: var(--accent_highlight); }
         .atAudioError { overflow-wrap: anywhere; }
     }
 }
