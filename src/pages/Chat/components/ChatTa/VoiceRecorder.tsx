@@ -19,7 +19,7 @@ export default function VoiceRecorder({ onFile }: { onFile: (file: File, send: b
     const { dontHandle, dontHandleOther, setDontHandle, setDontHandleOther } = useSideMenu();
     const [phase, setPhase] = useState<Phase>("idle");
     const [elapsed, setElapsed] = useState(0);
-    const [liveWave, setLiveWave] = useState<number[]>([]);
+    const [liveWave, setLiveWave] = useState<{ id: number; level: number }[]>([]);
     const meter = useRef<ReturnType<typeof voiceMeter> | null>(null);
     const samples = useRef<number[]>([]);
     const [held, setHeld] = useState(false);
@@ -278,7 +278,8 @@ export default function VoiceRecorder({ onFile }: { onFile: (file: File, send: b
             const level = meter.current?.read();
             if (level != null) {
                 samples.current.push(level);
-                setLiveWave(samples.current.slice(-24));
+                const id = samples.current.length;
+                setLiveWave(previous => [...previous.slice(-23), { id, level }]);
             }
             if (ms >= maxDuration) finish();
         }, 100);
@@ -293,7 +294,10 @@ export default function VoiceRecorder({ onFile }: { onFile: (file: File, send: b
             <div className={`voiceRecordingBar${drag.progress > .12 ? " cancelling" : ""}`}>
                 <span role="status" className={phase === "requesting" ? "voicePermission" : ""}>{phase === "requesting" ? t("chatUi.voicePermission") : time}</span>
                 {phase !== "requesting" && <div className="voiceLiveWave" aria-hidden="true">
-                    {Array.from({length:24}, (_, index) => <span key={index} style={{ height: Math.max(8, Math.min(100, (liveWave[index] ?? 0) * 400)) + "%" }}/>)}
+                    {liveWave.map((sample, index) => <span key={sample.id} style={{
+                        right: `${(liveWave.length - 1 - index) * 100 / 24}%`,
+                        height: `${Math.max(8, Math.min(100, sample.level * 400))}%`
+                    }}/>)}
                 </div>}
                 <div className="voiceCancelHint" aria-hidden="true" style={{opacity: Math.max(0, (drag.progress - .12) / .88)}}>
                     <span style={{maxWidth: `max(0px, calc(${-drag.x}px - 5.5dvh - 12px))`}}>{t("chatUi.voiceSlideCancel")}</span>

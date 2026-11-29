@@ -69,8 +69,25 @@
 }
 .voiceRecorder.tracking > .chatWriteTAButt { background: transparent; > svg { opacity: 0; } }
 .voiceLiveWave {
-    display: flex; align-items:center; height: 26px; flex: 1; min-width:0; gap: 2px;
-    > span { flex:1; min-width:0; background:currentColor; border-radius:999px; transition: height 100ms ease-out; }
+    position: relative;
+    height: 26px;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    > span {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        width: max(1px, calc(100% / 24 - 2px));
+        background: currentColor;
+        border-radius: 999px;
+        transition: right 100ms linear;
+        animation: voiceWaveSampleIn 100ms ease-out both;
+    }
+}
+@keyframes voiceWaveSampleIn {
+    from { opacity: 0; transform: translateY(-50%) scaleY(.35); }
+    to { opacity: 1; transform: translateY(-50%) scaleY(1); }
 }
 @keyframes voicePanelIn { from {opacity:0; transform:translateY(5px);} to {opacity:1;transform:translateY(0);} }
 @media (prefers-reduced-motion: reduce) {
@@ -78,4 +95,5 @@
     .chatTAStr:has(> .voiceRecorder.active) > .chatTaButts,
     .chatTAStr:has(> .voiceRecorder.active) > .chatWriteBar { transition:none; }
     .voiceDragOrb, .voiceRecordingBar, .voiceLiveWave > span { transition:none; }
+    .voiceLiveWave > span { animation:none; }
 }

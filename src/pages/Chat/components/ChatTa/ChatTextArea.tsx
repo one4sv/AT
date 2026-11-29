@@ -1498,6 +1498,7 @@ export default function ChatTextArea({
                             id="chatTA"
                             className="chatTA chatTAwFiles"
                             minHeight={0}
+                            fitCssMinHeight
                             value={displayedMess}
                             readOnly={quickSending || !!(quickDraft && createdQuick.current)}
                             taRef={textAreaRef}
