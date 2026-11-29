@@ -173,6 +173,11 @@ export default function Contact({ contact }: ContactType) {
             if (label) return label;
         }
 
+        const voice = [...(msg.files ?? []), ...(msg.redirected_files ?? [])].find(file => file.kind === "voice");
+        if (voice) {
+            const seconds = Math.floor((voice.duration_ms ?? 0) / 1000);
+            return t("chatUi.voiceMessage") + (voice.duration_ms ? " · " + Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0") : "");
+        }
         if (msg.files?.length) {
             if (msg.files.length > 1) {
                 return `${msg.files.length} ${t("contact.mediafiles")}`;

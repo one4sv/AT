@@ -12,7 +12,7 @@ test("audio player keeps one media element and uses the shared seek bar", () => 
     assert.match(player, /analysis\.current\?\.abort\(\)/);
     assert.match(player, /preload=\{preload\}/);
     assert.match(player, /onDoubleClick=\{event => event\.stopPropagation\(\)\}/);
-    assert.match(player, /state\.duration \|\| waveform\?\.duration \|\| 0/);
+    assert.match(player, /state\.duration \|\| waveform\?\.duration \|\| \(voice \? voice\.duration_ms/);
 });
 test("waveform is actual bounded decoded audio, with no synthetic bars", () => {
     const wave = read("src/components/ts/utils/audioWaveform.ts");

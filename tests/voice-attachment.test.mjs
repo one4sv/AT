@@ -10,7 +10,7 @@ test("voice attachment uses explicit recording, cleanup and existing composer qu
     assert.match(recorder, /generation\.current !== token/);
     assert.match(recorder, /getTracks\(\)\.forEach\(track => track\.stop\(\)\)/);
     assert.match(recorder, /maxDuration = 600_000/);
-    assert.match(recorder, /latest\.current\.onFile\(new File/);
+    assert.match(recorder, /latest\.current\.onFile\(file, send\)/);
     assert.match(chat, /<VoiceRecorder key=\{draftKey\}/);
     assert.match(chat, /setFiles\(previous => \[\.\.\.previous, file\]\)/);
     assert.match(read("src/components/ts/MediaDraft.tsx"), /<AudioPlayer key=\{file\.url\} src=\{file\.url\}/);

@@ -14,6 +14,7 @@ import { useTranslation } from "react-i18next";
 import TA from "../../../../components/ts/TA";
 import MediaDraft from "../../../../components/ts/MediaDraft";
 import VoiceRecorder from "./VoiceRecorder";
+import { voiceMetadata } from "../../../../components/ts/utils/voiceMetadata";
 import { Paperclip, PaperPlaneRightIcon, X, CheckCircleIcon, CalendarPlusIcon, CalendarIcon, ArticleIcon, UserCircleIcon, ChatsCircleIcon, UserPlusIcon, GearSixIcon } from "@phosphor-icons/react";
 import { useEffect, useRef, useState, type SetStateAction } from "react";
 import { useLocation, useNavigate, useParams } from "react-router";
@@ -1218,7 +1219,8 @@ export default function ChatTextArea({
                             url: URL.createObjectURL(f),
                             name: f.name,
                             type: f.type,
-                            message_id: String(tempId)
+                            message_id: String(tempId),
+                            ...voiceMetadata(f)
                         })
                     ),
                     read_by: [],

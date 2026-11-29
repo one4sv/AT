@@ -6,6 +6,7 @@ import GetIconByType from "../../pages/Chat/utils/getIconByType";
 import "../../scss/MediaDraft.scss";
 import useImagePreview from "../hooks/utils/useImagePreview";
 import AudioPlayer from "./AudioPlayer";
+import { voiceMetadata } from "./utils/voiceMetadata";
 
 interface MediaDraftProps {
     files: File[];
@@ -22,7 +23,7 @@ export default function MediaDraft({ files, media = [], onRemove, disabled }: Me
         setPreviews(next);
         return () => next.forEach(item => URL.revokeObjectURL(item.url));
     }, [files]);
-    const items = [...media, ...previews.map(({ file, url }) => ({ name: file.name, type: file.type, url }))];
+    const items = [...media, ...previews.map(({ file, url }) => ({ name: file.name, type: file.type, url, message_id: "", ...voiceMetadata(file) }))];
     const openImage = useImagePreview(items);
     if (!items.length) return null;
 
@@ -38,7 +39,7 @@ export default function MediaDraft({ files, media = [], onRemove, disabled }: Me
                             playsInline
                             preload="metadata"
                         />
-                        : file.type?.startsWith("audio/") ? <AudioPlayer key={file.url} src={file.url} name={file.name} preload="metadata"/>
+                        : file.type?.startsWith("audio/") ? <AudioPlayer key={file.url} src={file.url} name={file.name} preload="metadata" voice={file.kind === "voice" && file.duration_ms ? {kind:"voice", duration_ms:file.duration_ms, waveform:file.waveform ?? []} : undefined}/>
                         : <span>
                             {GetIconByType(file.name, file.type || "")}{file.name}
                         </span>}

@@ -2,6 +2,7 @@ import { createContext, type ReactNode } from "react";
 import { api } from "../ts/api";
 import axios from "axios";
 import { materializeDroppedFiles } from "../ts/utils/fileDrop";
+import { voiceUploadMetadata } from "../ts/utils/voiceMetadata";
 import { useTranslation } from "react-i18next";
 import type { message } from "./ChatContext";
 import { useNote } from "../hooks/NoteHook";
@@ -38,6 +39,8 @@ export const SendMessProvider = ({ children }: { children: ReactNode }) => {
             if (answer_id) formData.append("answer_id", answer_id)
             if (receiver.id) formData.append("chat_id", receiver.id);
             else if (receiver.nick) formData.append("receiver_nick", receiver.nick)
+            const voice = voiceUploadMetadata(files);
+            if (voice.length) formData.append("voice_metadata", JSON.stringify(voice));
             const preparedFiles = await materializeDroppedFiles(files);
             preparedFiles.forEach(file => formData.append("files", file));
 

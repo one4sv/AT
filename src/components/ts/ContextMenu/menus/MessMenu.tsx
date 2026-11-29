@@ -37,11 +37,12 @@ export default function MessMenu() {
 
     const { options, curChat, point } = menu;
     const isChose = activeHeader === "choosing"
+    const isVoice = messages.find(message => String(message.id) === options.id)?.files?.some(file => file.kind === "voice");
     if (!curChat || !setChosenMess) return null;
 
     return (
         <>
-            {!isChose && curChat.isMy && (
+            {!isChose && curChat.isMy && !isVoice && (
                 <div
                     className="ContextMenuButt"
                     onClick={() => {

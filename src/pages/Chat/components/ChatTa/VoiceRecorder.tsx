@@ -5,6 +5,7 @@ import { useNote } from "../../../../components/hooks/NoteHook";
 import { useSideMenu } from "../../../../components/hooks/SideMenuHook";
 import { voiceHoldDelay, voiceGestureAction } from "../../utils/voiceGesture";
 import { pauseVideos } from "../../../../components/ts/utils/videoPlayback";
+import { rememberVoice, normalizeVoiceSamples, voiceMeter } from "../../../../components/ts/utils/voiceMetadata";
 import "../../scss/voiceRecorder.scss";
 
 type Phase = "idle" | "requesting" | "recording" | "paused" | "stopping";
@@ -18,6 +19,9 @@ export default function VoiceRecorder({ onFile }: { onFile: (file: File, send: b
     const { dontHandle, dontHandleOther, setDontHandle, setDontHandleOther } = useSideMenu();
     const [phase, setPhase] = useState<Phase>("idle");
     const [elapsed, setElapsed] = useState(0);
+    const [liveWave, setLiveWave] = useState<number[]>([]);
+    const meter = useRef<ReturnType<typeof voiceMeter> | null>(null);
+    const samples = useRef<number[]>([]);
     const [held, setHeld] = useState(false);
     const [locked, setLocked] = useState(false);
     const gesture = useRef<{ id: number; x: number; y: number; started: boolean; locked: boolean; cancelled: boolean; timer: ReturnType<typeof setTimeout> } | null>(null);
@@ -46,6 +50,9 @@ export default function VoiceRecorder({ onFile }: { onFile: (file: File, send: b
             current.onerror = null;
             if (current.state !== "inactive") { try { current.stop(); } catch { /* release tracks even if interrupted */ } }
         }
+        meter.current?.close();
+        meter.current = null;
+        samples.current = [];
         stopTracks(stream.current);
         stream.current = null;
         chunks.current = [];
@@ -86,6 +93,8 @@ export default function VoiceRecorder({ onFile }: { onFile: (file: File, send: b
             const input = await navigator.mediaDevices.getUserMedia({ audio: true });
             if (generation.current !== token || document.hidden) { stopTracks(input); if (generation.current === token) cancel(); return; }
             stream.current = input;
+            samples.current = []; setLiveWave([]);
+            try { meter.current = voiceMeter(input); } catch { /* audio recording still works without Web Audio */ }
             pauseVideos();
             const mimeType = formats.find(type => MediaRecorder.isTypeSupported?.(type));
             const current = new MediaRecorder(input, mimeType ? { mimeType, audioBitsPerSecond: 64000 } : { audioBitsPerSecond: 64000 });
@@ -103,6 +112,7 @@ export default function VoiceRecorder({ onFile }: { onFile: (file: File, send: b
                 const type = (chunks.current[0]?.type || current.mimeType).split(";")[0];
                 const blob = new Blob(chunks.current, { type });
                 const ms = duration();
+                const waveform = normalizeVoiceSamples(samples.current);
                 const send = sendOnStop.current && !document.hidden;
                 sendOnStop.current = false;
                 if (gesture.current) gesture.current.cancelled = true;
@@ -114,7 +124,10 @@ export default function VoiceRecorder({ onFile }: { onFile: (file: File, send: b
                     return;
                 }
                 const extension = type.includes("mp4") ? "m4a" : type.includes("ogg") ? "ogg" : "webm";
-                latest.current.onFile(new File([blob], "voice-" + Date.now() + "." + extension, { type }), send);
+                const file = rememberVoice(new File([blob], "voice-" + Date.now() + "." + extension, { type }), {
+                    kind: "voice", duration_ms: Math.min(maxDuration, Math.round(ms)), waveform
+                });
+                latest.current.onFile(file, send);
             };
             input.getAudioTracks().forEach(track => track.addEventListener("ended", () => {
                 if (generation.current === token) finish();
@@ -222,6 +235,11 @@ export default function VoiceRecorder({ onFile }: { onFile: (file: File, send: b
         const timer = setInterval(() => {
             const ms = duration();
             setElapsed(ms);
+            const level = meter.current?.read();
+            if (level != null) {
+                samples.current.push(level);
+                setLiveWave(samples.current.slice(-24));
+            }
             if (ms >= maxDuration) finish();
         }, 100);
         return () => clearInterval(timer);
@@ -233,6 +251,9 @@ export default function VoiceRecorder({ onFile }: { onFile: (file: File, send: b
         {phase !== "idle" && <div className="voiceRecorderPanel">
             <button type="button" aria-label={t("chatUi.voiceCancel")} onClick={cancel}><X/></button>
             <span role="status">{phase === "requesting" ? t("chatUi.voicePermission") : time}</span>
+            {!!liveWave.length && (phase === "recording" || phase === "paused") && <div className="voiceLiveWave" aria-hidden="true">
+                {liveWave.map((level, index) => <span key={index} style={{ height: Math.max(8, Math.min(100, level * 400)) + "%" }}/>) }
+            </div>}
             {held && !locked && phase === "recording" && <span className="voiceGestureHint"><ArrowLeft size={16}/>{t("chatUi.voiceSlideCancel")}<ArrowUp size={16}/>{t("chatUi.voiceSlideLock")}</span>}
             {locked && <Lock size={16} aria-label={t("chatUi.voiceLocked")}/>}
             {!held && (phase === "recording" || phase === "paused") && <button type="button" aria-label={t(phase === "paused" ? "chatUi.voiceResume" : "chatUi.voicePause")} onClick={togglePause}>

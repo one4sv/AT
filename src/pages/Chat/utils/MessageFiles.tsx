@@ -2,6 +2,7 @@ import { useRef, useState, type MouseEvent } from "react";
 import { useSurfaceDoubleTap } from "../../../components/hooks/utils/useSurfaceDoubleTap";
 import VideoControls, { useDesktopVideoControls } from "../../../components/ts/VideoControls";
 import AudioPlayer from "../../../components/ts/AudioPlayer";
+import { api } from "../../../components/ts/api";
 import { firstFramePoster, videoPreviewSource } from "../../../components/ts/utils/videoPlayback";
 import type { Media, message } from "../../../components/context/ChatContext";
 import { useTranslation } from "react-i18next";
@@ -59,12 +60,20 @@ function MessageVideoPreview({ src, preload, onSurfaceClick }: { src: string; pr
 export default function MessageFiles({files, m, onDoubleTap} : {files:Media[], m:message, onDoubleTap: (x: number, y: number) => void}) {
     const { t } = useTranslation("common");
     const { autoLoadImages, messdb } = useSettings();
-    const { chatWith, activeHeader } = useChat()
+    const { chatWith, activeHeader, setMessages } = useChat()
     const { setBlackout } = useBlackout()
     const { user } = useUser()
     const { openMenu, menu } = useContextMenu()
     const doubleTap = useSurfaceDoubleTap(`${chatWith?.id}:${m.id}:${messdb}:${activeHeader}:${menu.visible}:${files.map(file => file.url).join("|")}`);
     
+    const listenedPending = useRef(false);
+    const markListened = () => {
+        if (listenedPending.current || m.voice_listened || m.id <= 0 || m.sender_id === user.id) return;
+        listenedPending.current = true;
+        void api.post("chat/voice-listened", {messageId: m.id}).then(response => {
+            if (response.data.success) setMessages(previous => previous.map(item => item.id === m.id ? {...item, voice_listened: true} : item));
+        }).catch(() => {}).finally(() => { listenedPending.current = false; });
+    };
     const imageFiles = files.filter(file => /^(image|video)\//i.test(file.type || ""));
 
     const openImage = (file: Media) => {
@@ -163,7 +172,10 @@ export default function MessageFiles({files, m, onDoubleTap} : {files:Media[], m
                             <MessageVideoPreview key={file.url} src={file.url}
                                 preload={autoLoadImages ? "metadata" : "none"} onSurfaceClick={event => mediaClick(event, file)}/>
                         ) : isAudio ? (
-                            <AudioPlayer key={file.url} src={file.url} name={file.name} preload={autoLoadImages ? "metadata" : "none"} disabled={activeHeader === "choosing"}/>
+                            <AudioPlayer key={file.url} src={file.url} name={file.name} preload={autoLoadImages ? "metadata" : "none"} disabled={activeHeader === "choosing"}
+                                voice={file.kind === "voice" && file.duration_ms ? {kind:"voice", duration_ms:file.duration_ms, waveform:file.waveform ?? []} : undefined}
+                                unlistened={file.kind === "voice" && m.sender_id !== user.id && !m.voice_listened && !m.isPending}
+                                onListened={file.kind === "voice" ? markListened : undefined}/>
                         ) : (
                             <a href={file.url} download={file.name} className="messageFileOther">
                                 {GetIconByType(file.name, file.type)}

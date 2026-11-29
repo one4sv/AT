@@ -48,3 +48,13 @@
     .voiceRecorderPanel { gap: 1vw; }
     .voiceGestureHint { white-space: normal; }
 }
+
+.voiceLiveWave {
+    display: flex;
+    align-items: center;
+    height: 26px;
+    width: min(25vw, 120px);
+    gap: 2px;
+    flex-shrink: 1;
+    > span { flex: 1; min-width: 1px; background: currentColor; border-radius: 999px; }
+}

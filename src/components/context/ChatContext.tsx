@@ -39,6 +39,9 @@ export interface Media {
     name: string;
     type: string;
     message_id: string;
+    kind?: "file" | "voice" | "video_note";
+    duration_ms?: number | null;
+    waveform?: number[] | null;
 }
 export interface message {
     id: number;
@@ -52,6 +55,7 @@ export interface message {
     created_at: Date;
     files?: Media[];
     read_by: string[];
+    voice_listened?: boolean;
     reactions: ReactionsType[];
     answer_id: number | null;
     edited: boolean;

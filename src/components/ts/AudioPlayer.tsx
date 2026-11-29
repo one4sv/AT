@@ -3,6 +3,7 @@ import { Pause, Play, RotateCcw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import SeekBar from "../../pages/Settings/components/SeekBar";
 import { readAudioWaveform, type AudioWaveform } from "./utils/audioWaveform";
+import type { VoiceMetadata } from "./utils/voiceMetadata";
 import "../../pages/Settings/scss/seekbar.scss";
 import "./scss/AudioPlayer.scss";
 
@@ -12,15 +13,20 @@ const formatTime = (value: number) => {
     return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
 };
 
-export default function AudioPlayer({ src, name, preload = "none", disabled = false }: {
+export default function AudioPlayer({ src, name, preload = "none", disabled = false, voice, unlistened, onListened }: {
     src: string; name: string; preload?: "metadata" | "none"; disabled?: boolean;
+    voice?: VoiceMetadata; unlistened?: boolean; onListened?: () => void;
 }) {
     const { t } = useTranslation("common");
     const id = useId();
     const audioRef = useRef<HTMLAudioElement>(null);
     const analysis = useRef<AbortController | null>(null);
     const attempted = useRef(false);
-    const [waveform, setWaveform] = useState<AudioWaveform>();
+    const [decodedWaveform, setWaveform] = useState<AudioWaveform>();
+    const waveform = voice?.waveform.length ? { bars: voice.waveform, duration: voice.duration_ms / 1000 } : decodedWaveform;
+    const latestListened = useRef(onListened);
+    latestListened.current = onListened;
+    const listenedSent = useRef(false);
     const [state, setState] = useState({ paused: true, duration: 0, time: 0, rate: 1 });
     const [failed, setFailed] = useState(false);
     const [waiting, setWaiting] = useState(false);
@@ -32,6 +38,15 @@ export default function AudioPlayer({ src, name, preload = "none", disabled = fa
             setState({ paused: audio.paused, duration: Number.isFinite(audio.duration) ? audio.duration : 0,
                 time: audio.currentTime || 0, rate: audio.playbackRate });
         };
+        const checkListened = () => {
+            if (listenedSent.current || !latestListened.current) return;
+            let played = 0;
+            for (let i = 0; i < audio.played.length; i++) played += audio.played.end(i) - audio.played.start(i);
+            const threshold = Math.min(1, Number.isFinite(audio.duration) ? audio.duration / 2 : 1);
+            if (threshold > 0 && played >= threshold) { listenedSent.current = true; latestListened.current(); }
+        };
+        audio.addEventListener("timeupdate", checkListened);
+        audio.addEventListener("ended", checkListened);
         const error = () => { setFailed(true); setWaiting(false); sync(); };
         const buffer = () => setWaiting(!audio.paused);
         const ready = () => { setWaiting(false); sync(); };
@@ -49,6 +64,8 @@ export default function AudioPlayer({ src, name, preload = "none", disabled = fa
             analysis.current = null;
             attempted.current = false;
             audio.pause();
+            audio.removeEventListener("timeupdate", checkListened);
+            audio.removeEventListener("ended", checkListened);
             events.forEach(event => audio.removeEventListener(event, sync));
             audio.removeEventListener("error", error);
             audio.removeEventListener("waiting", buffer);
@@ -60,7 +77,7 @@ export default function AudioPlayer({ src, name, preload = "none", disabled = fa
     }, [src]);
 
     const analyze = (audio: HTMLAudioElement) => {
-        if (attempted.current || disabled || audioRef.current !== audio || !audio.isConnected || audio.paused) return;
+        if (voice?.waveform.length || attempted.current || disabled || audioRef.current !== audio || !audio.isConnected || audio.paused) return;
         // Unknown-length ordinary audio is not analyzed. Recorder WebM often
         // reports Infinity until decoded; only our bounded recordings use this fallback.
         if (Number.isFinite(audio.duration) ? audio.duration > 600 : !/^voice-\d+\.(m4a|webm|ogg)$/i.test(name)) return;
@@ -85,7 +102,7 @@ export default function AudioPlayer({ src, name, preload = "none", disabled = fa
             setFailed(true); setWaiting(false);
         });
     };
-    const duration = state.duration || waveform?.duration || 0;
+    const duration = state.duration || waveform?.duration || (voice ? voice.duration_ms / 1000 : 0);
     const seek = (value: number) => {
         const audio = audioRef.current;
         if (!audio || disabled || !duration) return;
@@ -122,7 +139,7 @@ export default function AudioPlayer({ src, name, preload = "none", disabled = fa
                 </div>}
             </div>
             <div className="atAudioInfo">
-                <span>{formatTime(state.time)} / {duration ? formatTime(duration) : "–:––"}</span>
+                <span>{voice && <span className="atVoiceLabel">{t("chatUi.voiceMessage")} · </span>}{formatTime(state.time)} / {duration ? formatTime(duration) : "–:––"}{unlistened && <span className="atVoiceUnread" aria-label={t("chatUi.voiceUnlistened")} title={t("chatUi.voiceUnlistened")}/>}</span>
                 {failed && <span role="alert" className="atAudioError">{t("chatUi.audioLoadFailed")}</span>}
                 <button type="button" disabled={disabled} aria-label={t("video.speed")} onClick={rate}>{state.rate}×</button>
             </div>
