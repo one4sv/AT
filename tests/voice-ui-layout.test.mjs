@@ -26,3 +26,12 @@ test("recording replaces text after its exit and follows the pointer frame by fr
  assert.match(css,/&\.following \{ opacity: 1; transition: opacity 180ms ease/);
  assert.match(read("src/pages/Chat/components/ChatTa/VoiceRecorder.tsx"),/translate3d/);
 });
+
+test("draft inset and recorder icons are consistent",()=>{
+    const voice=read("src/pages/Chat/components/ChatTa/VoiceRecorder.tsx");
+    assert.match(voice, /<Play fill="currentColor"\/> : <Pause fill="currentColor"\/>/);
+    assert.match(voice, /<Square size=\{20\} fill="currentColor"\/>/);
+    assert.match(voice, /maxWidth: `max\(0px, calc/);
+    const draft=read("src/scss/MediaDraft.scss");
+    assert.match(draft, /\.mediaDraft\.voiceDraft \{[\s\S]*?padding: 4px;[\s\S]*?border-radius: 20px;/);
+});

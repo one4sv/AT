@@ -22,3 +22,17 @@ test("voice gesture preserves permission and cancellation boundaries", () => {
     assert.match(chat, /const currentFiles = voiceFile \? \[voiceFile\]/);
     assert.match(read("src/components/layout/MobileLayout.tsx"), /closest\("\.voiceRecorder"\)/);
 });
+
+test("cancel travel is separate from the threshold and haptic feedback is edge-triggered", () => {
+    const voice = read("src/pages/Chat/components/ChatTa/VoiceRecorder.tsx");
+    const gesture = read("src/pages/Chat/utils/voiceGesture.ts");
+    assert.match(gesture, /Math.max\(-maxTravel, Math.min\(0, dx\)\)/);
+    assert.match(voice, /button.left - row.left/);
+    assert.match(voice, /voiceDragPosition\(dx, dy, current.maxTravel\)/);
+    assert.match(voice, /action === "cancel" && !current.cancelArmed/);
+    assert.match(voice, /dx > -current.cancelDistance \+ 12/);
+    assert.match(voice, /voiceHaptic\(18\)/);
+    assert.match(voice, /voiceHaptic\(24\)/);
+    assert.match(voice, /voiceHaptic\(28\)/);
+    assert.match(gesture, /typeof navigator.vibrate === "function"/);
+});

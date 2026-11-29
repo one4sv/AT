@@ -9,6 +9,13 @@ export function voiceGestureAction(dx: number, dy: number, started: boolean, can
     return "none";
 }
 
-export function voiceDragPosition(dx: number, dy: number, cancelDistance: number) {
-    return { x: Math.max(-cancelDistance, Math.min(0, dx)), y: Math.max(-voiceLockThreshold, Math.min(0, dy)) };
+export function voiceDragPosition(dx: number, dy: number, maxTravel: number) {
+    return { x: Math.max(-maxTravel, Math.min(0, dx)), y: Math.max(-voiceLockThreshold, Math.min(0, dy)) };
+}
+
+export function voiceHaptic(duration: number) {
+    // iOS WebKit has no Vibration API. Do not inject a native switch or steal pointer capture.
+    if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+        try { navigator.vibrate(duration); } catch { /* Optional feedback must not affect recording. */ }
+    }
 }

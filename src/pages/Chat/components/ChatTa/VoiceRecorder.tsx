@@ -3,7 +3,7 @@ import { Lock, Mic, Pause, Play, Square, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useNote } from "../../../../components/hooks/NoteHook";
 import { useSideMenu } from "../../../../components/hooks/SideMenuHook";
-import { voiceHoldDelay, voiceGestureAction, voiceCancelDistance, voiceDragPosition } from "../../utils/voiceGesture";
+import { voiceHoldDelay, voiceGestureAction, voiceCancelDistance, voiceDragPosition, voiceHaptic } from "../../utils/voiceGesture";
 import { pauseVideos } from "../../../../components/ts/utils/videoPlayback";
 import { rememberVoice, normalizeVoiceSamples, voiceMeter } from "../../../../components/ts/utils/voiceMetadata";
 import "../../scss/voiceRecorder.scss";
@@ -40,7 +40,7 @@ export default function VoiceRecorder({ onFile }: { onFile: (file: File, send: b
         dragTarget.current = { x: 0, y: 0, progress: 0 };
         setDrag(dragTarget.current);
     };
-    const gesture = useRef<{ id: number; x: number; y: number; cancelDistance: number; started: boolean; locked: boolean; cancelled: boolean; timer: ReturnType<typeof setTimeout> } | null>(null);
+    const gesture = useRef<{ id: number; x: number; y: number; cancelDistance: number; maxTravel: number; cancelArmed: boolean; started: boolean; locked: boolean; cancelled: boolean; timer: ReturnType<typeof setTimeout> } | null>(null);
     const ownsGesture = useRef(false);
     const suppressClick = useRef(false);
     const sendOnStop = useRef(false);
@@ -153,6 +153,7 @@ export default function VoiceRecorder({ onFile }: { onFile: (file: File, send: b
             started.current = performance.now();
             setElapsed(0);
             change("recording");
+            voiceHaptic(18);
         } catch {
             if (generation.current !== token) return;
             cancel();
@@ -186,9 +187,12 @@ export default function VoiceRecorder({ onFile }: { onFile: (file: File, send: b
         ownsGesture.current = true;
         setDontHandle(true); setDontHandleOther(true);
         const id = event.pointerId;
-        const width = event.currentTarget.closest(".chatTAStr")?.getBoundingClientRect().width || window.innerWidth;
+        const row = event.currentTarget.closest(".chatTAStr")?.getBoundingClientRect();
+        const button = event.currentTarget.getBoundingClientRect();
+        const width = row?.width || window.innerWidth;
+        const maxTravel = Math.max(0, row ? button.left - row.left : width - button.width);
         gesture.current = {
-            id, x: event.clientX, y: event.clientY, cancelDistance: voiceCancelDistance(width), started: false, locked: false, cancelled: false,
+            id, x: event.clientX, y: event.clientY, cancelDistance: Math.min(voiceCancelDistance(width), maxTravel), maxTravel, cancelArmed: false, started: false, locked: false, cancelled: false,
             timer: setTimeout(() => {
                 const current = gesture.current;
                 if (!current || current.id !== id || current.cancelled || document.hidden) return;
@@ -203,13 +207,22 @@ export default function VoiceRecorder({ onFile }: { onFile: (file: File, send: b
         if (!current || current.id !== event.pointerId || current.cancelled || current.locked) return;
         const dx = event.clientX - current.x, dy = event.clientY - current.y;
         if (current.started) {
-            const position = voiceDragPosition(dx, dy, current.cancelDistance);
-            updateDrag(position.x, position.y, Math.min(1, -position.x / current.cancelDistance));
+            const position = voiceDragPosition(dx, dy, current.maxTravel);
+            updateDrag(position.x, position.y, Math.min(1, -position.x / Math.max(1, current.cancelDistance)));
         }
         const action = voiceGestureAction(dx, dy, current.started, current.cancelDistance);
         if (!current.started && action === "cancel") { cancel(); return; }
-        if (action === "lock" && phaseRef.current === "recording") {
-            current.locked = true; setHeld(false); setLocked(true);
+        if (phaseRef.current === "recording") {
+            if (action === "cancel" && !current.cancelArmed) {
+                current.cancelArmed = true;
+                voiceHaptic(28);
+            } else if (current.cancelArmed && dx > -current.cancelDistance + 12) {
+                current.cancelArmed = false;
+            }
+            if (action === "lock") {
+                current.locked = true; setHeld(false); setLocked(true);
+                voiceHaptic(24);
+            }
         }
     };
     const pointerUp = (event: PointerEvent<HTMLButtonElement>) => {
@@ -282,9 +295,11 @@ export default function VoiceRecorder({ onFile }: { onFile: (file: File, send: b
                 {phase !== "requesting" && <div className="voiceLiveWave" aria-hidden="true">
                     {Array.from({length:24}, (_, index) => <span key={index} style={{ height: Math.max(8, Math.min(100, (liveWave[index] ?? 0) * 400)) + "%" }}/>)}
                 </div>}
-                <span className="voiceCancelHint" aria-hidden="true" style={{opacity: Math.max(0, (drag.progress - .12) / .88)}}>{t("chatUi.voiceSlideCancel")}</span>
+                <div className="voiceCancelHint" aria-hidden="true" style={{opacity: Math.max(0, (drag.progress - .12) / .88)}}>
+                    <span style={{maxWidth: `max(0px, calc(${-drag.x}px - 5.5dvh - 12px))`}}>{t("chatUi.voiceSlideCancel")}</span>
+                </div>
                 {!held && (phase === "recording" || phase === "paused") && <button type="button" aria-label={t(phase === "paused" ? "chatUi.voiceResume" : "chatUi.voicePause")} onClick={togglePause}>
-                    {phase === "paused" ? <Play/> : <Pause/>}
+                    {phase === "paused" ? <Play fill="currentColor"/> : <Pause fill="currentColor"/>}
                 </button>}
             </div>
         </div>}
@@ -303,7 +318,7 @@ export default function VoiceRecorder({ onFile }: { onFile: (file: File, send: b
                 if (phaseRef.current === "idle") void begin();
                 else if (phaseRef.current === "recording" || phaseRef.current === "paused") finish();
             }}>
-            {phase === "idle" || held ? <Mic size={24}/> : <Square size={20}/>}
+            {phase === "idle" || held ? <Mic size={24}/> : <Square size={20} fill="currentColor"/>}
         </button>
     </div>;
 }
