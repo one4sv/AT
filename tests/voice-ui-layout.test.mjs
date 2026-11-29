@@ -18,3 +18,11 @@ test("voice gesture controls remain separate from scroll button",()=>{
  assert.match(recorder,/onLostPointerCapture=\{pointerCancel\}/);
  assert.match(read("src/pages/Chat/scss/Chat.scss"),/:has\(\.voiceRecorder\.active\) > \.goDown/);
 });
+
+test("recording replaces text after its exit and follows the pointer frame by frame",()=>{
+ const css=read("src/pages/Chat/scss/voiceRecorder.scss");
+ assert.match(css,/visibility 0s linear 140ms/);
+ assert.match(css,/voicePanelIn 180ms 160ms/);
+ assert.match(css,/&\.following \{ opacity: 1; transition: opacity 180ms ease/);
+ assert.match(read("src/pages/Chat/components/ChatTa/VoiceRecorder.tsx"),/translate3d/);
+});

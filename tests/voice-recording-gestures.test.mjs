@@ -8,7 +8,10 @@ test("voice gesture preserves permission and cancellation boundaries", () => {
     const gesture = read("src/pages/Chat/utils/voiceGesture.ts");
     const chat = read("src/pages/Chat/components/ChatTa/ChatTextArea.tsx");
     assert.match(gesture, /voiceHoldDelay = 350/);
-    assert.match(gesture, /voiceSlideThreshold = 64/);
+    assert.match(gesture, /voiceLockThreshold = 64/);
+    assert.match(gesture, /Math.max\(120, Math.min\(180, width \* .45\)\)/);
+    assert.match(voice, /if \(cancelOnRelease\) \{ cancel\(\); return; \}/);
+    assert.match(voice, /requestAnimationFrame\(/);
     assert.match(voice, /setPointerCapture\(event\.pointerId\)/);
     assert.match(voice, /if \(phaseRef\.current === "requesting"\) \{ cancel\(\); return; \}/);
     assert.match(voice, /if \(!current\.locked && phaseRef\.current === "recording"\) finish\(true\)/);

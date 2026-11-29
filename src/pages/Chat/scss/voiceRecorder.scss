@@ -1,7 +1,13 @@
 .voiceRecorder { position: relative; flex-shrink: 0; }
 .voiceRecorder.active { position: static; margin-inline-start: auto; }
 .chatTAStr:has(> .voiceRecorder.active) {
-    > .chatTaButts, > .chatWriteBar { visibility: hidden; pointer-events: none; }
+    > .chatTaButts, > .chatWriteBar {
+        opacity: 0;
+        transform: translateY(6px);
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 140ms ease, transform 140ms ease, visibility 0s linear 140ms;
+    }
 }
 .voiceRecorderPanel {
     position: absolute;
@@ -14,7 +20,7 @@
     gap: .5dvh;
     color: var(--tc);
     z-index: 2;
-    animation: voicePanelIn 220ms ease both;
+    animation: voicePanelIn 180ms 160ms cubic-bezier(.2,.8,.2,1) both;
     button { display:flex; align-items:center; justify-content:center; color:inherit; cursor:pointer; padding:0; }
 }
 .voiceCancel, .voiceRecordingBar, .voiceLock {
@@ -30,11 +36,12 @@
     display: flex; align-items:center; gap: 8px; padding: 0 10px;
     position: relative; overflow: hidden;
     > span { flex-shrink: 0; font-variant-numeric: tabular-nums; font-size: 14px; }
+    > .voicePermission { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     > button { flex-shrink: 0; border: 0; background: transparent; }
     &.cancelling { background: color-mix(in srgb, #e54a51 45%, var(--mc)); }
     transition: background 180ms ease;
 }
-.voiceCancelHint { position: absolute; inset: 0; display: grid; place-items: center; background: #b42c39; color: white; animation: voicePanelIn 160ms ease both; }
+.voiceCancelHint { position: absolute; inset: 0; display: grid; place-items: center; background: #b42c39; color: white; pointer-events: none; }
 .voiceLock {
     position: absolute; right: 0; bottom: calc(100% + 2.5dvh);
     width: 5dvh; height: 5dvh; border-radius: 50%;
@@ -46,13 +53,17 @@
     width: 5dvh; height: 5dvh; border-radius: 50%;
     background: linear-gradient(135deg,var(--accent),var(--grad));
     z-index: 3; pointer-events: none;
-    transition: transform 70ms ease-out, background 160ms ease;
-    &.cancelling { background: #e54a51; }
+    display: grid; place-items: center; color: var(--inner_text);
+    opacity: 0; overflow: hidden;
+    transition: opacity 180ms ease, transform 240ms cubic-bezier(.2,.8,.2,1);
+    &.following { opacity: 1; transition: opacity 180ms ease; will-change: transform; }
+    > svg { position: relative; z-index: 1; }
+    > .voiceOrbRed { position: absolute; inset: 0; border-radius: inherit; background: #e54a51; }
 }
 .voiceRecorder > .chatWriteTAButt {
     position: relative; z-index: 4; touch-action: none; -webkit-touch-callout: none; user-select: none;
 }
-.voiceRecorder.held > .chatWriteTAButt { background: transparent; }
+.voiceRecorder.tracking > .chatWriteTAButt { background: transparent; > svg { opacity: 0; } }
 .voiceLiveWave {
     display: flex; align-items:center; height: 26px; flex: 1; min-width:0; gap: 2px;
     > span { flex:1; min-width:0; background:currentColor; border-radius:999px; transition: height 100ms ease-out; }
@@ -60,5 +71,7 @@
 @keyframes voicePanelIn { from {opacity:0; transform:translateY(5px);} to {opacity:1;transform:translateY(0);} }
 @media (prefers-reduced-motion: reduce) {
     .voiceRecorderPanel, .voiceLock, .voiceCancelHint { animation:none; }
+    .chatTAStr:has(> .voiceRecorder.active) > .chatTaButts,
+    .chatTAStr:has(> .voiceRecorder.active) > .chatWriteBar { transition:none; }
     .voiceDragOrb, .voiceRecordingBar, .voiceLiveWave > span { transition:none; }
 }
