@@ -19,7 +19,7 @@ import useLocalStorage from "../../../../components/hooks/utils/useLocalStorage"
 export default function ChatsTab({ search }: { search: string }) {
     const { t } = useTranslation("settings");
     const { setNewEmote, setNewMessdb } = useUpSettings();
-    const { emote, messdb, chatWelcome, setChatWelcome, settingsLoaded } = useSettings();
+    const { emote, messdb, chatWelcome, setChatWelcome, settingsLoaded, voiceSpeed, setVoiceSpeed, voicePauseOffscreen, setVoicePauseOffscreen, voicePreload, setVoicePreload } = useSettings();
     const { showNotification } = useNote();
     const [ welcomeDraft, setWelcomeDraft ] = useState<ChatWelcomeSettings>(chatWelcome);
     const [ savingWelcome, setSavingWelcome ] = useState(false);
@@ -135,6 +135,21 @@ export default function ChatsTab({ search }: { search: string }) {
                     </div>
                 </div>
                 <div className="settingHint">{t("chats.savedSmartHint")}</div>
+            </div>
+            <div className="settingInnerDiv" data-setting-id="voicePlayback">
+                <div className="settingHeader"><HighlightText text={t("chats.voicePlayback")} search={search}/></div>
+                <div className="settingInnerWrapper">
+                    <div className="settingSpan"><HighlightText text={t("chats.voiceSpeed")} search={search}/></div>
+                    <RadioGroup id="voiceSpeed" list={[1,1.5,2].map(rate => ({label: rate + "×", value:String(rate)}))} val={String(voiceSpeed)} newVal={value => setVoiceSpeed(Number(value))}/>
+                </div>
+                <div className="settingInnerList">
+                    {[
+                        {id:"voicePauseOffscreen", value:voicePauseOffscreen, set:setVoicePauseOffscreen},
+                        {id:"voicePreload", value:voicePreload, set:setVoicePreload}
+                    ].map(item => <div key={item.id} className="settingTogglerDiv" data-setting-id={item.id} onClick={() => item.set(!item.value)}>
+                        <span><HighlightText text={t("chats." + item.id)} search={search}/></span><Toggler state={item.value} onToggle={item.set} stopPropagation/>
+                    </div>)}
+                </div>
             </div>
             <div className="settingInnerDiv" data-setting-id="welcomeMessage">
                 <div className="settingHeader">

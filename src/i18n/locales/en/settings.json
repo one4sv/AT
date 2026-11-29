@@ -80,6 +80,11 @@
     "close": "Close"
   },
   "chats": {
+    "voicePlayback": "Voice messages",
+    "voiceSpeed": "Playback speed",
+    "voicePauseOffscreen": "Pause when scrolled off screen",
+    "voicePreload": "Preload duration",
+    "voiceAutoNext": "Play next unlistened voice message",
     "header": "Default behavior",
     "defaultReaction": "Default reaction",
     "doubleClick": "Double click on message",

@@ -56,6 +56,7 @@ export interface message {
     files?: Media[];
     read_by: string[];
     voice_listened?: boolean;
+    voice_listened_by_recipient?: boolean;
     reactions: ReactionsType[];
     answer_id: number | null;
     edited: boolean;
@@ -77,7 +78,7 @@ export interface message {
     animateIn?: boolean;
 }
 export type activeHeaderType = "text" | "search" | "pinned" | "habit" | "choosing";
-export type LibraryCategory = "media" | "link" | "file" | "activity";
+export type LibraryCategory = "media" | "link" | "file" | "activity" | "voice";
 export interface ChatLibrary {
     tabs: Record<LibraryCategory, boolean>;
     activity: {kind: "habit" | "plan" | "goal"; id: string; name: string}[];
@@ -417,6 +418,12 @@ export const ChatProvider = ({
                             }
                         );
                     }
+                }
+                if (data.type === "VOICE_LISTENED") {
+                    setMessages(prev => prev.map(m => String(m.id) === String(data.messageId) ? {
+                        ...m, voice_listened: data.own ? true : m.voice_listened,
+                        voice_listened_by_recipient: data.recipient ? true : m.voice_listened_by_recipient
+                    } : m));
                 }
                 if (data.type === "MESSAGE_READ") {
                     setMessages(

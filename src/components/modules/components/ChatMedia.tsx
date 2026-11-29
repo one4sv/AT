@@ -19,9 +19,11 @@ import { useContextMenu } from "../../hooks/ContextMenuHook";
 import useOpenLink from "../../hooks/utils/useOpenLink";
 import GetIconByType from "../../../pages/Chat/utils/getIconByType";
 import Selector from "../../ts/Selector";
+import AudioPlayer from "../../ts/AudioPlayer";
+import { useSettings } from "../../hooks/SettingsHook";
 import useModalSlider from "../../hooks/utils/useModalSlider";
 
-type MediaCategory = "photo" | "video" | "link" | "file";
+type MediaCategory = "photo" | "video" | "link" | "file" | "voice";
 
 interface ChatMediaItem {
     id: string | number;
@@ -33,6 +35,8 @@ interface ChatMediaItem {
     created_at: string;
     sender_id: string;
     category: MediaCategory;
+    duration_ms?: number;
+    waveform?: number[];
     entity_type?: SharedEntityKind;
     entity_id?: string;
     files?: Media[];
@@ -43,6 +47,7 @@ const allFilters: { id: LibraryCategory; label: string }[] = [
     { id: "media", label: "media" },
     { id: "link", label: "link" },
     { id: "file", label: "file" },
+    { id: "voice", label: "voice" },
     { id: "activity", label: "activity" }
 ];
 
@@ -167,6 +172,7 @@ function ChatMediaPanel({ activeFilter, active, enabled }: { activeFilter: Exclu
     const { t } = useTranslation("common");
     const openLink = useOpenLink();
     const { chatWith } = useChat();
+    const { voicePreload, autoLoadImages } = useSettings();
     const { setBlackout } = useBlackout();
     const { openMenu } = useContextMenu();
 
@@ -441,6 +447,11 @@ function ChatMediaPanel({ activeFilter, active, enabled }: { activeFilter: Exclu
                                         </>
                                     )}
 
+                                    {item.category === "voice" && <>
+                                        {active && <AudioPlayer src={item.url} name={item.name} preload={voicePreload && autoLoadImages ? "metadata" : "none"}
+                                            voice={item.duration_ms ? {kind:"voice", duration_ms:item.duration_ms, waveform:item.waveform ?? []} : undefined}/>}
+                                        <small>{item.sender?.name || item.sender?.nick} · {new Date(item.created_at).toLocaleDateString()}</small>
+                                    </>}
                                     {item.category === "file" && (
                                         <a
                                             href={item.url}

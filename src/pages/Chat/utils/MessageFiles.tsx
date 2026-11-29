@@ -59,7 +59,7 @@ function MessageVideoPreview({ src, preload, onSurfaceClick }: { src: string; pr
 
 export default function MessageFiles({files, m, onDoubleTap} : {files:Media[], m:message, onDoubleTap: (x: number, y: number) => void}) {
     const { t } = useTranslation("common");
-    const { autoLoadImages, messdb } = useSettings();
+    const { autoLoadImages, messdb, voicePreload } = useSettings();
     const { chatWith, activeHeader, setMessages } = useChat()
     const { setBlackout } = useBlackout()
     const { user } = useUser()
@@ -67,12 +67,15 @@ export default function MessageFiles({files, m, onDoubleTap} : {files:Media[], m
     const doubleTap = useSurfaceDoubleTap(`${chatWith?.id}:${m.id}:${messdb}:${activeHeader}:${menu.visible}:${files.map(file => file.url).join("|")}`);
     
     const listenedPending = useRef(false);
-    const markListened = () => {
-        if (listenedPending.current || m.voice_listened || m.id <= 0 || m.sender_id === user.id) return;
+    const markListened = async (): Promise<boolean> => {
+        if (m.voice_listened) return true;
+        if (listenedPending.current || m.id <= 0 || m.sender_id === user.id) return false;
         listenedPending.current = true;
-        void api.post("chat/voice-listened", {messageId: m.id}).then(response => {
+        try {
+            const response = await api.post("chat/voice-listened", {messageId: m.id});
             if (response.data.success) setMessages(previous => previous.map(item => item.id === m.id ? {...item, voice_listened: true} : item));
-        }).catch(() => {}).finally(() => { listenedPending.current = false; });
+            return Boolean(response.data.success);
+        } catch { return false; } finally { listenedPending.current = false; }
     };
     const imageFiles = files.filter(file => /^(image|video)\//i.test(file.type || ""));
 
@@ -172,10 +175,12 @@ export default function MessageFiles({files, m, onDoubleTap} : {files:Media[], m
                             <MessageVideoPreview key={file.url} src={file.url}
                                 preload={autoLoadImages ? "metadata" : "none"} onSurfaceClick={event => mediaClick(event, file)}/>
                         ) : isAudio ? (
-                            <AudioPlayer key={file.url} src={file.url} name={file.name} preload={autoLoadImages ? "metadata" : "none"} disabled={activeHeader === "choosing"}
+                            <AudioPlayer key={file.url} src={file.url} name={file.name} preload={autoLoadImages && (file.kind !== "voice" || voicePreload) ? "metadata" : "none"} disabled={activeHeader === "choosing"}
                                 voice={file.kind === "voice" && file.duration_ms ? {kind:"voice", duration_ms:file.duration_ms, waveform:file.waveform ?? []} : undefined}
                                 unlistened={file.kind === "voice" && m.sender_id !== user.id && !m.voice_listened && !m.isPending}
-                                onListened={file.kind === "voice" ? markListened : undefined}/>
+                                onListened={file.kind === "voice" && m.sender_id !== user.id && !m.voice_listened && !m.isPending ? markListened : undefined}
+                                recipientListened={file.kind === "voice" && m.sender_id === user.id && !m.isPending ? !!m.voice_listened_by_recipient : undefined}
+                                messageId={m.id}/>
                         ) : (
                             <a href={file.url} download={file.name} className="messageFileOther">
                                 {GetIconByType(file.name, file.type)}

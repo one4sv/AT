@@ -186,3 +186,6 @@
 
 
 - [ ] Voice end-to-end: новая запись в iPhone/Android/ПК, живая волна, пауза и отмена, отправка с kind/metadata, история после reload, обычный аудиофайл не voice, retry iOS materialization, пересылка, dot непрослушанного после play (не seek/read), ACL/повтор POST, SM preview, запрет редактирования, нет доступа к voice_listened напрямую. Проверить тип/кодек/размер, серверный magic-check и ограничения, качество AAC/WebM. Серверная проверка точной длительности и sender receipts остаются открытыми.
+
+
+- [ ] Голосовые: успешная сборка после унификации Media, настройки per-account, 1/1.5/2×, autoload off, offscreen pause, история и WS receipt у отправителя/получателя, приватность receipt, отдельная вкладка voice включая пересылку, скачивание. Реальный iPhone и API end-to-end не подтверждены.

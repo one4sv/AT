@@ -31,12 +31,8 @@ export interface message {
     target_id: string | null;
 }
 
-export interface Media {
-    url: string;
-    name: string;
-    type: string;
-    message_id: string;
-}
+export type { Media } from "./ChatContext";
+import type { Media } from "./ChatContext";
 
 export interface ReactionsType {
     user_id: string;

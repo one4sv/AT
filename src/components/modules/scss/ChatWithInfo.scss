@@ -490,3 +490,6 @@
 }
 
 .chatMediaEntity > .sharedEntityCard { flex: 1; }
+
+.chatMediaGridvoice { display: flex; flex-direction: column; gap: 8px; }
+.chatMediavoice { display: flex; flex-direction: column; width: 100%; height: auto; min-height: 64px; aspect-ratio: auto; padding: 4px 8px; box-sizing: border-box; > .atAudioPlayer { width: 100%; } > small { align-self: flex-end; opacity: .7; } }

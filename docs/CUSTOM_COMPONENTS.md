@@ -314,3 +314,6 @@ setBlackout({
 
 
 VoiceMetadata: WeakMap<File, VoiceMetadata> сохраняет данные записи при retry, `voiceUploadMetadata` индексирует оригинальные файлы до materializeDroppedFiles; отдельный тип `voice` возвращается сервером. Живая амплитуда — MediaStreamSource→Analyser без подключения к выходу; AudioContext закрывается при stop/cancel/unmount. `AudioPlayer` берёт сохранённую волну и длительность до загрузки, fallback прежний. `audio.played` проверяет реально воспроизведённый диапазон; после min(1s, половина короткой записи) вызывается защищённый API прослушивания. Получатель видит точку непрослушанного; отдельно от read_by. Сервер не считает оценку длительности доказанной.
+
+
+Voice playback preferences: SettingsContext хранит локальные per-account скорость, паузу offscreen (false для продолжения голоса), preload (true с учётом экономии трафика). AudioPlayer повторяет неуспешный receipt при последующем timeupdate с интервалом 5 секунд; sender receipt означает хотя бы одного получателя, не всех. Медиатека имеет отдельный voice filter; audio player в неактивном слайде размонтирован. Автовозобновление после модалок относится к общему media coordinator и ещё не реализовано.

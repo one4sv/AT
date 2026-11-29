@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import SeekBar from "../../pages/Settings/components/SeekBar";
 import { readAudioWaveform, type AudioWaveform } from "./utils/audioWaveform";
 import type { VoiceMetadata } from "./utils/voiceMetadata";
+import { useSettings } from "../hooks/SettingsHook";
 import "../../pages/Settings/scss/seekbar.scss";
 import "./scss/AudioPlayer.scss";
 
@@ -13,12 +14,17 @@ const formatTime = (value: number) => {
     return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
 };
 
-export default function AudioPlayer({ src, name, preload = "none", disabled = false, voice, unlistened, onListened }: {
+export default function AudioPlayer({ src, name, preload = "none", disabled = false, voice, unlistened, onListened, recipientListened, messageId }: {
     src: string; name: string; preload?: "metadata" | "none"; disabled?: boolean;
-    voice?: VoiceMetadata; unlistened?: boolean; onListened?: () => void;
+    voice?: VoiceMetadata; unlistened?: boolean; onListened?: () => Promise<boolean>;
+    recipientListened?: boolean; messageId?: number;
 }) {
     const { t } = useTranslation("common");
     const id = useId();
+    const { voiceSpeed, setVoiceSpeed, voicePauseOffscreen } = useSettings();
+    const playerRef = useRef<HTMLDivElement>(null);
+    const receiptPending = useRef(false);
+    const nextReceiptAttempt = useRef(0);
     const audioRef = useRef<HTMLAudioElement>(null);
     const analysis = useRef<AbortController | null>(null);
     const attempted = useRef(false);
@@ -39,11 +45,16 @@ export default function AudioPlayer({ src, name, preload = "none", disabled = fa
                 time: audio.currentTime || 0, rate: audio.playbackRate });
         };
         const checkListened = () => {
-            if (listenedSent.current || !latestListened.current) return;
+            if (listenedSent.current || receiptPending.current || Date.now() < nextReceiptAttempt.current || !latestListened.current) return;
             let played = 0;
             for (let i = 0; i < audio.played.length; i++) played += audio.played.end(i) - audio.played.start(i);
             const threshold = Math.min(1, Number.isFinite(audio.duration) ? audio.duration / 2 : 1);
-            if (threshold > 0 && played >= threshold) { listenedSent.current = true; latestListened.current(); }
+            if (threshold > 0 && played >= threshold) {
+                receiptPending.current = true;
+                void latestListened.current().then(success => { listenedSent.current = success; }).catch(() => {}).finally(() => {
+                    receiptPending.current = false; nextReceiptAttempt.current = Date.now() + 5000;
+                });
+            }
         };
         audio.addEventListener("timeupdate", checkListened);
         audio.addEventListener("ended", checkListened);
@@ -75,6 +86,19 @@ export default function AudioPlayer({ src, name, preload = "none", disabled = fa
             audio.removeEventListener("ended", ready);
         };
     }, [src]);
+
+    useEffect(() => {
+        const audio = audioRef.current;
+        if (voice && audio && rates.includes(voiceSpeed)) audio.playbackRate = voiceSpeed;
+    }, [voiceSpeed, src, !!voice]);
+    useEffect(() => {
+        if (!voice || !messageId || !voicePauseOffscreen || !playerRef.current || typeof IntersectionObserver === "undefined") return;
+        const observer = new IntersectionObserver(entries => {
+            if (entries.some(entry => !entry.isIntersecting)) audioRef.current?.pause();
+        });
+        observer.observe(playerRef.current);
+        return () => observer.disconnect();
+    }, [voicePauseOffscreen, messageId, !!voice]);
 
     const analyze = (audio: HTMLAudioElement) => {
         if (voice?.waveform.length || attempted.current || disabled || audioRef.current !== audio || !audio.isConnected || audio.paused) return;
@@ -110,11 +134,14 @@ export default function AudioPlayer({ src, name, preload = "none", disabled = fa
     };
     const rate = () => {
         const audio = audioRef.current;
-        if (audio && !disabled) audio.playbackRate = rates[(rates.indexOf(audio.playbackRate) + 1) % rates.length];
+        if (audio && !disabled) {
+            audio.playbackRate = rates[(rates.indexOf(audio.playbackRate) + 1) % rates.length];
+            if (voice) setVoiceSpeed(audio.playbackRate);
+        }
     };
     const progress = duration ? Math.max(0, Math.min(1, state.time / duration)) : 0;
 
-    return <div className="atAudioPlayer" onClick={event => { if (!disabled) event.stopPropagation(); }}
+    return <div ref={playerRef} className="atAudioPlayer" onClick={event => { if (!disabled) event.stopPropagation(); }}
         onDoubleClick={event => event.stopPropagation()}>
         <audio ref={audioRef} src={src} preload={preload}/>
         <button type="button" className="atAudioPlay" disabled={disabled} aria-label={t(failed ? "chatUi.audioRetry" : state.paused ? "video.play" : "video.pause")}
@@ -140,6 +167,7 @@ export default function AudioPlayer({ src, name, preload = "none", disabled = fa
             </div>
             <div className="atAudioInfo">
                 <span>{voice && <span className="atVoiceLabel">{t("chatUi.voiceMessage")} · </span>}{formatTime(state.time)} / {duration ? formatTime(duration) : "–:––"}{unlistened && <span className="atVoiceUnread" aria-label={t("chatUi.voiceUnlistened")} title={t("chatUi.voiceUnlistened")}/>}</span>
+                {recipientListened !== undefined && <span title={t(recipientListened ? "chatUi.voiceRecipientListened" : "chatUi.voiceUnlistened")} aria-label={t(recipientListened ? "chatUi.voiceRecipientListened" : "chatUi.voiceUnlistened")}>{recipientListened ? "✓" : "○"}</span>}
                 {failed && <span role="alert" className="atAudioError">{t("chatUi.audioLoadFailed")}</span>}
                 <button type="button" disabled={disabled} aria-label={t("video.speed")} onClick={rate}>{state.rate}×</button>
             </div>

@@ -182,6 +182,7 @@
     "created": "created the group “{{name}}”"
   },
   "chatUi": {
+    "voiceRecipientListened": "Listened by a recipient",
     "voiceMessage": "Voice message",
     "voiceUnlistened": "Not listened",
     "audioLoadFailed": "Could not play audio",
@@ -970,6 +971,7 @@
     "showQr": "Show group chat QR code"
   },
   "chatMedia": {
+    "voice": "Voice messages",
     "savedStorage": "Personal storage",
     "savedCount": {
       "media": "Media",

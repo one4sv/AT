@@ -91,6 +91,12 @@ export interface SettingsContextType {
     setLang: React.Dispatch<React.SetStateAction<string>>;    
     emote: string;
     setEmote: React.Dispatch<React.SetStateAction<string>>;    
+    voiceSpeed: number;
+    setVoiceSpeed: React.Dispatch<React.SetStateAction<number>>;
+    voicePauseOffscreen: boolean;
+    setVoicePauseOffscreen: React.Dispatch<React.SetStateAction<boolean>>;
+    voicePreload: boolean;
+    setVoicePreload: React.Dispatch<React.SetStateAction<boolean>>;
     messdb: string;
     setMessdb: React.Dispatch<React.SetStateAction<string>>;
     showLinkPreview: boolean;
@@ -306,6 +312,9 @@ export const SettingsProvider = ({ children }: { children: ReactNode }) => {
     }, [fontSize, dateFormat, timeFormat, timeZone]);
     const [ emote, setEmote ] = useLocalStorage(LOCAL_KEYS.emote, "Heart")
     const [ messdb, setMessdb ] = useLocalStorage(LOCAL_KEYS.messdb, "reaction")
+    const [voiceSpeed, setVoiceSpeed] = useLocalStorage("settings_voice_speed", 1);
+    const [voicePauseOffscreen, setVoicePauseOffscreen] = useLocalStorage("settings_voice_pause_offscreen", false);
+    const [voicePreload, setVoicePreload] = useLocalStorage("settings_voice_preload", true);
     const [ autoLoadImages, setAutoLoadImages ] = useLocalStorage(LOCAL_KEYS.autoLoadImages, true);
     const [ autoPlayGif, setAutoPlayGif ] = useLocalStorage(LOCAL_KEYS.autoPlayGif, true);
     const [ useImageCache, setUseImageCache ] = useLocalStorage(LOCAL_KEYS.useImageCache, true);
@@ -527,6 +536,7 @@ export const SettingsProvider = ({ children }: { children: ReactNode }) => {
             showArchivedInAcc, setShowArchivedInAcc,
             weekStart, setWeekStart,
             setEmote, emote, setMessdb, messdb,
+            voiceSpeed, setVoiceSpeed, voicePauseOffscreen, setVoicePauseOffscreen, voicePreload, setVoicePreload,
             habitsNote, setHabitsNote, isDark,
             settingsLoaded,
             compositions, setCompositions, applyComposition

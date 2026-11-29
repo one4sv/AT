@@ -182,6 +182,7 @@
     "created": "создал беседу «{{name}}»"
   },
   "chatUi": {
+    "voiceRecipientListened": "Прослушано получателем",
     "voiceMessage": "Голосовое",
     "voiceUnlistened": "Не прослушано",
     "audioLoadFailed": "Не удалось воспроизвести аудио",
@@ -978,6 +979,7 @@
     "showQr": "Показать QR-код беседы"
   },
   "chatMedia": {
+    "voice": "Голосовые",
     "savedStorage": "Личное хранилище",
     "savedCount": {
       "media": "Медиа",
