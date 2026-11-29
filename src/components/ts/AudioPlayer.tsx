@@ -21,7 +21,9 @@ export default function AudioPlayer({ src, name, preload = "none", disabled = fa
 }) {
     const { t } = useTranslation("common");
     const id = useId();
-    const { voiceSpeed, setVoiceSpeed, voicePauseOffscreen } = useSettings();
+    const { voiceSpeed, setVoiceSpeed, voicePauseOffscreen, voiceAutoNext } = useSettings();
+    const autoNext = useRef(voiceAutoNext);
+    autoNext.current = voiceAutoNext;
     const playerRef = useRef<HTMLDivElement>(null);
     const receiptPending = useRef(false);
     const nextReceiptAttempt = useRef(0);
@@ -58,6 +60,23 @@ export default function AudioPlayer({ src, name, preload = "none", disabled = fa
         };
         audio.addEventListener("timeupdate", checkListened);
         audio.addEventListener("ended", checkListened);
+        const next = () => {
+            if (!autoNext.current || document.hidden || !playerRef.current || !voice || !messageId) return;
+            const root = playerRef.current.closest(".chat");
+            if (!root) return;
+            const players = Array.from(root.querySelectorAll<HTMLDivElement>('.atAudioPlayer[data-voice-unlistened="true"]'));
+            const candidate = players.find(item => item !== playerRef.current &&
+                !!(playerRef.current!.compareDocumentPosition(item) & Node.DOCUMENT_POSITION_FOLLOWING));
+            if (!candidate || candidate.closest(".messageWrapper.choosing")) return;
+            const button = candidate.querySelector<HTMLButtonElement>(".atAudioPlay");
+            if (button && !button.disabled) {
+                const rect = candidate.getBoundingClientRect();
+                const bounds = root.getBoundingClientRect();
+                if (rect.bottom <= bounds.top || rect.top >= bounds.bottom) candidate.scrollIntoView({block:"nearest"});
+                button.click();
+            }
+        };
+        audio.addEventListener("ended", next);
         const error = () => { setFailed(true); setWaiting(false); sync(); };
         const buffer = () => setWaiting(!audio.paused);
         const ready = () => { setWaiting(false); sync(); };
@@ -77,6 +96,7 @@ export default function AudioPlayer({ src, name, preload = "none", disabled = fa
             audio.pause();
             audio.removeEventListener("timeupdate", checkListened);
             audio.removeEventListener("ended", checkListened);
+            audio.removeEventListener("ended", next);
             events.forEach(event => audio.removeEventListener(event, sync));
             audio.removeEventListener("error", error);
             audio.removeEventListener("waiting", buffer);
@@ -141,7 +161,7 @@ export default function AudioPlayer({ src, name, preload = "none", disabled = fa
     };
     const progress = duration ? Math.max(0, Math.min(1, state.time / duration)) : 0;
 
-    return <div ref={playerRef} className="atAudioPlayer" onClick={event => { if (!disabled) event.stopPropagation(); }}
+    return <div ref={playerRef} className="atAudioPlayer" data-voice-unlistened={voice && unlistened ? "true" : undefined} onClick={event => { if (!disabled) event.stopPropagation(); }}
         onDoubleClick={event => event.stopPropagation()}>
         <audio ref={audioRef} src={src} preload={preload}/>
         <button type="button" className="atAudioPlay" disabled={disabled} aria-label={t(failed ? "chatUi.audioRetry" : state.paused ? "video.play" : "video.pause")}

@@ -19,7 +19,7 @@ import useLocalStorage from "../../../../components/hooks/utils/useLocalStorage"
 export default function ChatsTab({ search }: { search: string }) {
     const { t } = useTranslation("settings");
     const { setNewEmote, setNewMessdb } = useUpSettings();
-    const { emote, messdb, chatWelcome, setChatWelcome, settingsLoaded, voiceSpeed, setVoiceSpeed, voicePauseOffscreen, setVoicePauseOffscreen, voicePreload, setVoicePreload } = useSettings();
+    const { emote, messdb, chatWelcome, setChatWelcome, settingsLoaded, voiceSpeed, setVoiceSpeed, voicePauseOffscreen, setVoicePauseOffscreen, voicePreload, setVoicePreload, voiceAutoNext, setVoiceAutoNext } = useSettings();
     const { showNotification } = useNote();
     const [ welcomeDraft, setWelcomeDraft ] = useState<ChatWelcomeSettings>(chatWelcome);
     const [ savingWelcome, setSavingWelcome ] = useState(false);
@@ -144,6 +144,7 @@ export default function ChatsTab({ search }: { search: string }) {
                 </div>
                 <div className="settingInnerList">
                     {[
+                        {id:"voiceAutoNext", value:voiceAutoNext, set:setVoiceAutoNext},
                         {id:"voicePauseOffscreen", value:voicePauseOffscreen, set:setVoicePauseOffscreen},
                         {id:"voicePreload", value:voicePreload, set:setVoicePreload}
                     ].map(item => <div key={item.id} className="settingTogglerDiv" data-setting-id={item.id} onClick={() => item.set(!item.value)}>
