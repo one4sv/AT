@@ -1,0 +1,58 @@
+.settingTab .oneAccSettingsBanner {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 16px;
+    min-height: 84px;
+    border: 1px solid var(--block_border);
+    border-radius: 24px;
+    color: var(--tc);
+    text-decoration: none;
+    background: var(--mc);
+    &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: #14b314;
+        mask: url("/assets/at-auth-cubes.svg") right bottom / auto 240% no-repeat;
+        -webkit-mask: url("/assets/at-auth-cubes.svg") right bottom / auto 240% no-repeat;
+        opacity: .7;
+        pointer-events: none;
+    }
+    &:focus-visible {
+        outline: 2px solid var(--accent_text);
+        outline-offset: 3px;
+    }
+    > svg {
+        flex-shrink: 0;
+    }
+}
+.oneAccSettingsMark {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+}
+.oneAccSettingsCopy {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    gap: 4px;
+}
+.oneAccSettingsTitle {
+    font-size: 16px;
+}
+.oneAccSettingsDescription {
+    font-size: 13px;
+    color: var(--tc);
+    opacity: .75;
+}
+@media (hover: hover) {
+    .settingTab .oneAccSettingsBanner:hover {
+        background: var(--interact);
+    }
+}

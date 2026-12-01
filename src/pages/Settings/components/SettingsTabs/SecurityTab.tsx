@@ -1,3 +1,4 @@
+import OneAccBanner from "../OneAccBanner";
 import { useUser } from "../../../../components/hooks/UserHook";
 import { useSettings } from "../../../../components/hooks/SettingsHook";
 import { api } from "../../../../components/ts/api";
@@ -56,7 +57,7 @@ export default function SecurityTab({ search }: { search: string }) {
     return (
         <div className="settingTab">
             {!search.trim() && <SectionArt theme="security"/>}
-            {user.oneacc_managed ? <div className="settingInnerDiv"><div className="settingHeader">oneAcc</div><a className="securityAction" href="https://oneacc.vercel.app/#security" target="_blank" rel="noopener noreferrer">{t("oneAcc.security")}</a><a className="securityAction" href="https://oneacc.vercel.app/#devices" target="_blank" rel="noopener noreferrer">{t("oneAcc.sessions")}</a><span className="settingHint">{t("oneAcc.securityHint")}</span></div> : <>
+            {user.oneacc_managed ? <><OneAccBanner section="security" title={t("oneAcc.security")} description={t("oneAcc.securityBanner")}/><OneAccBanner section="devices" title={t("oneAcc.sessions")} description={t("oneAcc.devicesBanner")}/></> : <>
             <div className="settingInnerDiv twoFactorSettingsCard" data-setting-id="twoAuth">
                 <div className="twoFactorHeading">
                     <span className="twoFactorIcon"><ShieldCheckIcon size={24}/></span>

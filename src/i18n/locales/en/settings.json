@@ -696,6 +696,9 @@
         "accountHint": "Phone, email and sign-in details are managed in oneAcc. Individual AT profile deletion is not yet available.",
         "security": "Security settings",
         "sessions": "Manage sessions",
-        "securityHint": "Passwords, two-factor protection and sessions are managed in oneAcc."
+        "securityHint": "Passwords, two-factor protection and sessions are managed in oneAcc.",
+        "profileBanner": "oneAcc · Phone, email and account details",
+        "securityBanner": "oneAcc · Password and two-factor protection",
+        "devicesBanner": "oneAcc · Devices and sign-in history"
     }
 }
