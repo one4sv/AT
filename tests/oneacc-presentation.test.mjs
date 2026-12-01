@@ -9,3 +9,8 @@ test("AT presentation link is fixed to trusted origin and forwards only valid co
  const b=new URL(oneAccPresentationUrl("https://evil.invalid","rgb(999, 1, 2)","invalid"));
  assert.deepEqual(Object.fromEntries(b.searchParams),{service:"at"});
 });
+
+test("AT forwards three-digit white and black plus exact text colors",()=>{
+ const url=new URL(oneAccPresentationUrl("#fff","#e9e9e9","dark","#000","#fff"));
+ assert.deepEqual(Object.fromEntries(url.searchParams),{service:"at",accent:"ffffff",grad:"e9e9e9",inner:"000000",accentText:"ffffff"});
+});

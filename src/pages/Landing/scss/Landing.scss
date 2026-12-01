@@ -387,8 +387,9 @@
         color: var(--borderWh);
         text-decoration: none;
         >svg {
-            width: 110px;
-            height: 74px;
+            width: 82px;
+            height: 55px;
+            background: transparent;
         }
     }
     >div:not(.o4studio) {

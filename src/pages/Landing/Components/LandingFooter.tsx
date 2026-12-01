@@ -18,10 +18,9 @@ export default function LandingFooter() {
     <path id="studio-mark-back" d="M200 112H249C263 112 269 123 263 136L228 203C220 217 207 224 192 224H104C90 224 84 216 90 203L98 187C126 156 166 121 200 112Z"/>
     <path id="studio-mark-front" fillRule="evenodd" d="M115 82H192C205 82 211 90 205 103L167 173C159 186 148 193 134 193H56C43 193 37 184 44 171L81 104C90 89 101 82 115 82ZM132 111C118 111 107 118 100 132L82 166C75 180 81 187 92 187H98C126 156 166 121 200 111Z"/>
     <clipPath id="studio-mark-clip"><use href="#studio-mark-back"/></clipPath>
-    <filter id="studio-mark-overlap" x="-35%" y="-35%" width="180%" height="190%"><feGaussianBlur stdDeviation="8"/></filter>
   </defs>
   <use href="#studio-mark-back" fill="var(--accent)"/>
-  <g clipPath="url(#studio-mark-clip)"><use href="#studio-mark-front" fill="black" opacity=".65" transform="translate(7 8)" filter="url(#studio-mark-overlap)"/></g>
+  <g clipPath="url(#studio-mark-clip)"><use href="#studio-mark-front" fill="black" opacity=".24" transform="translate(5 6)"/></g>
   <use href="#studio-mark-front" fill="var(--accent)"/>
 </svg>
                 one4sv.studio

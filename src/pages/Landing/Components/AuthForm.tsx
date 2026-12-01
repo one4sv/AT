@@ -115,7 +115,7 @@ export default function AuthForm({
                 <a className="landingOneAccLink" href="https://oneacc.vercel.app/login?service=at" onClick={event => {
                     const root = document.documentElement;
                     const palette = getComputedStyle(root);
-                    event.currentTarget.href = oneAccPresentationUrl(palette.getPropertyValue("--accent"), palette.getPropertyValue("--grad"), root.dataset.theme);
+                    event.currentTarget.href = oneAccPresentationUrl(palette.getPropertyValue("--accent"), palette.getPropertyValue("--grad"), root.dataset.theme, palette.getPropertyValue("--inner_text"), palette.getPropertyValue("--accent_text"));
                 }}>
                     <img src="/assets/oneacc-icon.svg" alt="" />
                     <span>{t("oneAcc.login")}</span>

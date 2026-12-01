@@ -57,7 +57,7 @@ export function useOneAccSso(refetchUser: () => Promise<void>, loadingUser: bool
             if (r.data?.success !== true || typeof state !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(state) ||
                 typeof challenge !== "string" || !/^[a-f0-9]{64}$/.test(challenge)) throw Error("SSO");
             const root = document.documentElement, colors = getComputedStyle(root);
-            const url = new URL(oneAccPresentationUrl(colors.getPropertyValue("--accent"), colors.getPropertyValue("--grad"), root.dataset.theme));
+            const url = new URL(oneAccPresentationUrl(colors.getPropertyValue("--accent"), colors.getPropertyValue("--grad"), root.dataset.theme, colors.getPropertyValue("--inner_text"), colors.getPropertyValue("--accent_text")));
             url.pathname = register ? "/register" : "/login";
             url.searchParams.set("state", state);
             url.searchParams.set("challenge", challenge);
