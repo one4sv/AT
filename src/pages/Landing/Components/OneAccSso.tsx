@@ -79,8 +79,8 @@ export function OneAccEntry({ sso }: { sso: ReturnType<typeof useOneAccSso> }) {
                 <span>· {t("oneAcc.signIn")}</span>
             </div>
             <p>{t("oneAcc.ssoHint")}</p>
-            <button type="button" className="greenButt" disabled={sso.busy} onClick={() => void sso.start()}>{t("oneAcc.continue")}</button>
-            <button type="button" className="landingSwitchForm" disabled={sso.busy} onClick={() => void sso.start(true)}>{t("auth.createAccount")}</button>
+            <button type="button" className="greenButt" disabled={sso.busy || !sso.available} onClick={() => void sso.start()}>{t("oneAcc.continue")}</button>
+            <button type="button" className="landingSwitchForm" disabled={sso.busy || !sso.available} onClick={() => void sso.start(true)}>{t("auth.createAccount")}</button>
             {sso.error && <p className="inpExtraSpan invalid" role="alert">{t("oneAcc.ssoError")}</p>}
         </section>
     );

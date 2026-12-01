@@ -156,7 +156,7 @@ export default function Landing() {
                     <div className="title">Achieve Together <span>dev</span></div>
                     <p className="landingSlogan">{tSign("oneAcc.slogan")}</p>
                 </div>
-                {!legacy && (sso.available === true || sso.callback) ? <div className="landingFormWrapper oneacc-only"><OneAccEntry sso={sso}/></div> : body === "mail" ? <BodyMail /> : <div className={`landingFormWrapper ${activeForm}`} ref={formRef}>
+                {!legacy && (sso.available !== false || sso.callback) ? <div className="landingFormWrapper oneacc-only"><OneAccEntry sso={sso}/></div> : body === "mail" ? <BodyMail /> : <div className={`landingFormWrapper ${activeForm}`} ref={formRef}>
                     <section
                         className="landingForm landingQrSlide"
                         inert={activeForm !== "qr"}

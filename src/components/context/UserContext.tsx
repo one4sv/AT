@@ -1,4 +1,4 @@
-import { createContext, useState, useEffect, useCallback } from "react";
+import { createContext, useState, useEffect, useCallback, useRef } from "react";
 import { type ReactNode } from "react";
 import axios, { isAxiosError } from "axios";
 import { useNote } from "../hooks/NoteHook";
@@ -143,23 +143,28 @@ export const UserProvider = ({
         [initialLoading, refetchUser, user.nick]
     );
 
+    const lastRenewal = useRef({ userId: user.id, stamp: 0 });
     useEffect(() => {
         if (!user.id || !user.oneacc_managed) return;
-        let last = Date.now(), busy = false;
+        if (lastRenewal.current.userId !== user.id) lastRenewal.current = { userId: user.id, stamp: 0 };
+        let busy = false;
         const activity = async () => {
-            if (busy || document.visibilityState !== "visible" || Date.now() - last < 15 * 60000) return;
-            last = Date.now();
+            if (busy || document.visibilityState !== "visible" || Date.now() - lastRenewal.current.stamp < 15 * 60000) return;
+            lastRenewal.current.stamp = Date.now();
             busy = true;
             try { await api.post("auth/oneacc/renew", {}); }
             catch (err) {
                 if (axios.isAxiosError(err) && err.response?.status === 401) await refetchUser();
             } finally { busy = false; }
         };
+        void activity();
         window.addEventListener("pointerdown", activity, { passive: true });
         window.addEventListener("keydown", activity);
+        document.addEventListener("visibilitychange", activity);
         return () => {
             window.removeEventListener("pointerdown", activity);
             window.removeEventListener("keydown", activity);
+            document.removeEventListener("visibilitychange", activity);
         };
     }, [user.id, user.oneacc_managed, refetchUser]);
 

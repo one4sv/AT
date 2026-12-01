@@ -5,7 +5,7 @@ const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
 test("oneAcc cutover is capability-gated, callback is removed, and legacy sessions remain available",()=>{
  const landing=read("src/pages/Landing/Landing.tsx"),sso=read("src/pages/Landing/Components/OneAccSso.tsx");
  assert.ok(landing.includes('get("legacy") === "1"'));
- assert.ok(landing.includes("sso.available === true || sso.callback"));
+ assert.ok(landing.includes("sso.available !== false || sso.callback"));
  assert.ok(sso.includes('api.post("auth/oneacc/start", {})'));
  assert.ok(sso.includes('api.post("auth/oneacc/redeem", callback)'));
  assert.ok(sso.includes("window.history.replaceState"));
