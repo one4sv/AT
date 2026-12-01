@@ -9,6 +9,7 @@ import { useSettings } from "../../../components/hooks/SettingsHook";
 import SectionArt from "../../../components/ts/SectionArt";
 import { useBlackout } from "../../../components/hooks/BlackoutHook";
 import { ChatCircleTextIcon } from "@phosphor-icons/react";
+import { STUDIO_URL } from "../../../components/ts/utils/studioUrl";
 
 export default function ContactsTab() {
     const { t } = useTranslation("info");
@@ -25,7 +26,7 @@ export default function ContactsTab() {
                 {t("contacts.developedBy")}{" "}
                 <span className="accent">{t("contacts.studio")}</span>.
             </p>
-            <a className={isDark ? "one4svlogo studioLogoDark" : "one4svlogo"} href="https://one4sv-studio.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="one4sv.studio">
+            <a className={isDark ? "one4svlogo studioLogoDark" : "one4svlogo"} href={STUDIO_URL} target="_blank" rel="noopener noreferrer" aria-label="one4sv.studio">
                 <span className="studioWordmark">
                     <span>one</span><span className="studioLogoAccent studioLogoFour">4</span><span className="studioLogoAccent">sv.</span><span>studio</span>
                 </span>
@@ -34,8 +35,8 @@ export default function ContactsTab() {
             <h3 className="accent">{t("contacts.social")}</h3>
 
             <div className="contactsWrapper">
-                <a className="contact" href="https://one4sv-studio.vercel.app/" target="_blank" rel="noopener noreferrer">
-                    <img src="https://one4sv-studio.vercel.app/assets/favicon.svg?v=manrope" alt="" className="studioFavicon" />
+                <a className="contact" href={STUDIO_URL} target="_blank" rel="noopener noreferrer">
+                    <img src={`${STUDIO_URL}assets/favicon.svg?v=manrope`} alt="" className="studioFavicon" />
                     one4sv.studio
                 </a>
                 <Link className="contact" to="https://github.com/one4sv">

@@ -4,6 +4,7 @@ import { TranslateIcon, InfoIcon, HandshakeIcon, ShieldCheckIcon, AddressBookIco
 
 import BetaNotice from "../../../components/ts/BetaNotice";
 import BetaArt from "../../../components/ts/BetaArt";
+import { STUDIO_URL } from "../../../components/ts/utils/studioUrl";
 
 export default function LandingFooter() {
     const { t } = useTranslation("common");
@@ -11,7 +12,7 @@ export default function LandingFooter() {
     return (
         <div className="landingFooter">
             <BetaArt background/>
-            <a className="o4studio" href="https://one4sv.studio/" target="_blank" rel="noopener noreferrer">
+            <a className="o4studio" href={STUDIO_URL} target="_blank" rel="noopener noreferrer">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="35 75 235 156" aria-hidden="true">
   <title>one4sv.studio</title>
   <defs>
