@@ -45,10 +45,8 @@
     text-align: center;
     white-space: nowrap;
     >span {
-        position: absolute;
-        left: calc(100% + 5px);
-        bottom: 2px;
-        top: auto;
+        position: static;
+        margin-left: 4px;
         font-size: clamp(12px, 1.2vw, 16px);
         font-weight: 400;
         letter-spacing: 0;
@@ -63,7 +61,7 @@
     flex-direction: row;
     align-items: stretch;
     width: min(100%, 430px);
-    height: min(670px, calc(100% - 70px));
+    height: min(670px, calc(100% - 94px));
     min-height: 0;
     flex-shrink: 1;
     overflow-x: auto;
@@ -494,11 +492,10 @@
     }
     .title >span {
         font-size: 12px;
-        bottom: -12px;
     }
     .landingFormWrapper {
         width: min(100%, 430px);
-        height: min(690px, calc(100% - 64px));
+        height: min(690px, calc(100% - 88px));
         border-radius: 20px;
     }
     .landingForm {
@@ -526,7 +523,7 @@
         gap: 14px;
     }
     .landingFormWrapper {
-        height: calc(100% - 50px);
+        height: calc(100% - 78px);
     }
 }
 
@@ -957,4 +954,96 @@
 .landingFooter .o4studio > svg {
     background: var(--mc);
     border-radius: 24px;
+}
+
+/* AT identity and diagonal accent art. Existing forms remain usable until oneAcc SSO is ready. */
+.landingBrand {
+    display: flex;
+    flex-shrink: 0;
+    flex-direction: column;
+    align-items: center;
+    max-width: 100%;
+    gap: 7px;
+    text-align: center;
+}
+.landing .landingBrand .title {
+    max-width: 100%;
+    box-sizing: border-box;
+    background: transparent;
+    padding: 0;
+    font-size: clamp(24px, 6.4vw, 42px);
+}
+.landingSlogan {
+    margin: 0;
+    color: var(--borderWh);
+    font-size: 14px;
+}
+.landing .landingFormWrapper, .landing .landingDiv > .landingFormEmail {
+    border: 1px solid var(--block_border);
+    background-color: var(--mc);
+}
+.landing .landingForm, .landing .landingFormEmail {
+    position: relative;
+    isolation: isolate;
+    &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background: var(--accent);
+        mask: url("/assets/at-auth-cubes.svg") right bottom / 100% 100% no-repeat;
+        -webkit-mask: url("/assets/at-auth-cubes.svg") right bottom / 100% 100% no-repeat;
+        border-radius: 24px;
+        opacity: .8;
+    }
+}
+.landing .landingFormAuth {
+    overflow-y: auto;
+    > .quickLogin {
+        margin-top: 6px;
+    }
+}
+.landing .landingOneAccEntry {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--block_border);
+    > p {
+        margin: 0;
+        color: var(--borderWh);
+        font-size: 13px;
+        line-height: 1.4;
+    }
+}
+.landingOneAccLink {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 46px;
+    padding: 8px 12px;
+    border: 1px solid var(--block_border);
+    border-radius: 24px;
+    background: var(--interact);
+    color: var(--tc);
+    white-space: nowrap;
+    font-size: 16px;
+    text-decoration: none;
+    > img {
+        width: 28px;
+        height: 28px;
+        flex-shrink: 0;
+    }
+}
+.landingLegacyHeading {
+    font-size: 16px;
+    color: var(--tc);
+}
+@media (hover: hover) {
+    .landingOneAccLink:hover {
+        background: var(--menuButtHover);
+    }
 }

@@ -90,5 +90,11 @@
         "signIn": "Back to sign in",
         "changed": "Password changed. Sign in with your new password.",
         "emailSent": "If an account with this email exists, a recovery link will be sent."
+    },
+    "oneAcc": {
+        "slogan": "Achieve more together",
+        "login": "oneAcc · Sign in",
+        "transition": "Unified AT sign-in is being connected. For now, use email to sign in to your AT profile.",
+        "emailLogin": "Sign in with email"
     }
 }

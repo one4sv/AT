@@ -1,4 +1,5 @@
 import QuickLogin from "./QuickLogin";
+import { oneAccPresentationUrl } from "./oneAccPresentation";
 import { Eye, EyeOff } from "lucide-react";
 import { CheckSquareIcon, SquareIcon } from "@phosphor-icons/react";
 import { useEffect, useState, type FormEvent } from "react";
@@ -110,6 +111,18 @@ export default function AuthForm({
             inert={!active}
             aria-hidden={!active}
         >
+            <div className="landingOneAccEntry">
+                <a className="landingOneAccLink" href="https://oneacc.vercel.app/login?service=at" onClick={event => {
+                    const root = document.documentElement;
+                    const palette = getComputedStyle(root);
+                    event.currentTarget.href = oneAccPresentationUrl(palette.getPropertyValue("--accent"), palette.getPropertyValue("--grad"), root.dataset.theme);
+                }}>
+                    <img src="/assets/oneacc-icon.svg" alt="" />
+                    <span>{t("oneAcc.login")}</span>
+                </a>
+                <p>{t("oneAcc.transition")}</p>
+            </div>
+            <div className="landingLegacyHeading">{t("oneAcc.emailLogin")}</div>
             <div className="landingField">
                 <label htmlFor="auth-login" className="landingLabel">
                     {t("auth.email")}

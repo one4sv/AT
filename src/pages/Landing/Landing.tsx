@@ -38,6 +38,7 @@ export default function Landing() {
         t,
         i18n
     } = useTranslation("common");
+    const { t: tSign } = useTranslation("sign");
     const {
         rootRef,
         open,
@@ -147,7 +148,9 @@ export default function Landing() {
                 {isDark ? <MoonStarsIcon /> : <SunDimIcon />}
             </button>
             <main className="landingDiv" inert={open}>
-                <div className="title">{"Achieve Together "}<span>dev</span>
+                <div className="landingBrand">
+                    <div className="title">Achieve Together <span>dev</span></div>
+                    <p className="landingSlogan">{tSign("oneAcc.slogan")}</p>
                 </div>
                 {body === "mail" ? <BodyMail /> : <div className={`landingFormWrapper ${activeForm}`} ref={formRef}>
                     <section
