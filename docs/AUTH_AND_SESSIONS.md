@@ -99,4 +99,4 @@ QA: свободные ник/email, настоящие занятые знач�
 
 AT SSO cosmetic forwarding normalizes #RGB/#RRGGBB and rgb() to six hexadecimal digits, including white and black palettes. Forward exact `--inner_text` and `--accent_text` with validated cosmetic parameters; no effect on credentials or callback. Studio mark uses a clipped overlap without blur filter and a transparent 82×55 px SVG.
 
-Managed profile and security settings link to the canonical oneAcc account, security and devices sections using shared OneAccBanner with green diagonal cube artwork, rather than pill buttons. Legacy profiles keep their original local controls.
+Managed profile and security settings link to the canonical oneAcc account, security and devices sections using shared OneAccBanner with green diagonal cube artwork, rather than pill buttons. The banner has the same 98% content width as adjacent setting panels, border-box sizing, no flex shrinking, `var(--mc)` surface and `blur(var(--blur))` including WebKit; hover preserves the surface. The artwork is restricted to the right part of the panel. Legacy profiles keep their original local controls.
