@@ -5,6 +5,7 @@ import AccInfo from "../../../Acc/components/AccInfo";
 import { useTranslation } from "react-i18next";
 import HighlightText from "../../../../components/ts/HighlightText";
 import SectionArt from "../../../../components/ts/SectionArt";
+import OneAccConnection from "../OneAccConnection";
 
 export default function AccSettingsTab({ search }: { search: string }) {
     const { t } = useTranslation("settings");
@@ -24,6 +25,7 @@ export default function AccSettingsTab({ search }: { search: string }) {
                     <CaretRightIcon size={20} aria-hidden="true"/>
                 </button>
             </div>
+            <OneAccConnection search={search}/>
             <div className="settingInnerDiv">
                 <div className="settingHeader">{t("acc.header")}</div>
                 <div className="settingInnerList">

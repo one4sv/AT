@@ -690,5 +690,17 @@
     "returnToLogin": "Back to sign in",
     "missing": "Sign in to check your account's deletion status.",
     "pendingOther": "This account is pending deletion. Messaging is unavailable."
+  },
+  "oneAcc": {
+    "title": "oneAcc",
+    "connect": "Connect",
+    "connected": "This profile is linked to oneAcc. Sign-in through oneAcc will be available after integration is complete.",
+    "hint": "Connect your current AT profile to an existing oneAcc account. Your AT data will be preserved.",
+    "open": "Get a code in oneAcc",
+    "grant": "One-time connection code",
+    "password": "Current AT password",
+    "consent": "By confirming, you agree to link this AT profile to the oneAcc account that issued the code. Never use someone else's code.",
+    "confirm": "Confirm connection",
+    "connectError": "Could not connect the profile. Check your password, code expiry and existing connections."
   }
 }
