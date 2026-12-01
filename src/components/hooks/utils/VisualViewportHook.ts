@@ -25,6 +25,7 @@ export function useVisualViewport() {
         let lastWidth = window.innerWidth;
         let frame = 0;
         let settleTimer: ReturnType<typeof setTimeout> | undefined;
+        let resumeTimer: ReturnType<typeof setTimeout> | undefined;
         const update = () => {
             const height = viewport?.height ?? window.innerHeight;
             const top = Math.max(0, viewport?.offsetTop ?? 0);
@@ -63,22 +64,41 @@ export function useVisualViewport() {
             }, 350);
         };
 
+        const resume = () => {
+            if (document.visibilityState === "hidden") return;
+            if (standalone && !editableFocused()) {
+                // Returning from external SSO can retain the previous Safari viewport.
+                // Reset the keyboard baseline; do not treat browser chrome as a keyboard.
+                closedHeight = window.innerHeight;
+                delete root.dataset.atKeyboard;
+                window.scrollTo(0, 0);
+            }
+            settle();
+            clearTimeout(resumeTimer);
+            resumeTimer = setTimeout(schedule, 850);
+        };
+
         update();
         viewport?.addEventListener("resize", schedule);
         viewport?.addEventListener("scroll", schedule);
         window.addEventListener("resize", schedule);
         window.addEventListener("orientationchange", settle);
-        window.addEventListener("pageshow", settle);
+        window.addEventListener("pageshow", resume);
+        window.addEventListener("focus", resume);
+        document.addEventListener("visibilitychange", resume);
         document.addEventListener("focusin", schedule);
         document.addEventListener("focusout", settle);
         return () => {
             cancelAnimationFrame(frame);
             clearTimeout(settleTimer);
+            clearTimeout(resumeTimer);
             viewport?.removeEventListener("resize", schedule);
             viewport?.removeEventListener("scroll", schedule);
             window.removeEventListener("resize", schedule);
             window.removeEventListener("orientationchange", settle);
-            window.removeEventListener("pageshow", settle);
+            window.removeEventListener("pageshow", resume);
+            window.removeEventListener("focus", resume);
+            document.removeEventListener("visibilitychange", resume);
             document.removeEventListener("focusin", schedule);
             document.removeEventListener("focusout", settle);
             delete root.dataset.iosPwa;

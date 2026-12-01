@@ -128,11 +128,13 @@ html[data-ios-pwa="true"] {
     --at-bottom-dock: max(4px, var(--at-safe-bottom));
     --at-bottom-extra: max(0px, calc(var(--at-bottom-dock) - 3vh));
     height: 100vh;
+    height: 100lvh;
     min-height: 0;
     background-color: var(--bgc);
 
     body, #root {
         height: 100vh;
+        height: 100lvh;
         min-height: 0;
     }
 
@@ -213,9 +215,9 @@ html[data-ios-pwa="true"] {
         }
 
         .mobile-layout > .sideMenu,
-        .mobile-layout > .sideMenuBackground {
+         .mobile-layout > .sideMenuBackground {
             top: 0;
-            height: 100vh;
+            height: 100%;
         }
 
         .mobile-layout > .sideMenu {
