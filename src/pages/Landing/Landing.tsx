@@ -212,7 +212,7 @@ export default function Landing() {
                 >
                     <span />
                 </button>
-                <LandingFooter isDark={isDark} />
+                <LandingFooter />
                 <button type="button" className="wtbgButt landingFooterBack" onClick={close}>
                     {russian ? "Вернуться ко входу" : "Back to sign in"}
                 </button>
