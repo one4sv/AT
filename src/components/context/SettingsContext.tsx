@@ -247,8 +247,8 @@ export const SettingsProvider = ({ children }: { children: ReactNode }) => {
         ));
     }, [setStoredCompositions]);
     const [ theme, setTheme ] = useLocalStorage(LOCAL_KEYS.theme, "system");
-    const [ accent, setAccent ] = useLocalStorage(LOCAL_KEYS.accent, "poison");
-    const [ grad, setGrad ] = useLocalStorage(LOCAL_KEYS.grad, "meadow");
+    const [ accent, setAccent ] = useLocalStorage(LOCAL_KEYS.accent, "orange");
+    const [ grad, setGrad ] = useLocalStorage(LOCAL_KEYS.grad, "violet");
     const [ blur, setBlur ] = useLocalStorage(LOCAL_KEYS.blur, 6);
     const [ layout, setLayout ] = useLocalStorage(LOCAL_KEYS.layout, "always");
     const [ startupPage, setStartupPage ] = useLocalStorage<StartupPage>(LOCAL_KEYS.startupPage, "feed");

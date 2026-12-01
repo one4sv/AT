@@ -27,8 +27,8 @@
           const savedTheme = read("settings_theme", "system");
           const theme = savedTheme === "dark" || savedTheme === "light" ? savedTheme : window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
           document.documentElement.dataset.theme = theme;
-          document.documentElement.dataset.accent = appearance.settings_accent || read("settings_accent", "poison");
-          document.documentElement.dataset.grad = appearance.settings_grad || read("settings_grad", "meadow");
+          document.documentElement.dataset.accent = appearance.settings_accent || read("settings_accent", "orange");
+          document.documentElement.dataset.grad = appearance.settings_grad || read("settings_grad", "violet");
           document.documentElement.dataset.decor = appearance.settings_decor || read("settings_decor", "default");
           document.documentElement.style.colorScheme = theme;
           document.documentElement.lang = read("settings_lang", "ru");

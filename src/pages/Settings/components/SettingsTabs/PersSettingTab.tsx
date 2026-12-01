@@ -46,20 +46,20 @@ export default function PersSettingTab({ search }: { search: string }) {
     ];
 
     const accentArr = [
-        { value: "poison", dark: "#14b314", light: "#00ad09" },
+        { value: "orange", dark: "#FF6B00", light: "#FF6B00" },
         { value: "space", dark: "#8b12ee", light: "#a066ff" },
+        { value: "poison", dark: "#14b314", light: "#00ad09" },
         { value: "apple", dark: "#ff3b3b", light: "#ff3333" },
         { value: "sky", dark: "#007bff", light: "#3399ff" },
-        { value: "orange", dark: "#FF6B00", light: "#FF6B00" },
         { value: "inversion", dark: "#fff", light: "#fff" },
         { value: "abyss", dark: "#000", light: "#000" },
     ];
     const gradArr = [
-        { value: "meadow", dark: "#14b314", light: "#00ad09" },
+        { value: "ginger", dark: "#FF6B00", light: "#FF6B00" },
         { value: "violet", dark: "#8b12ee", light: "#a066ff" },
+        { value: "meadow", dark: "#14b314", light: "#00ad09" },
         { value: "rubin", dark: "#ff3b3b", light: "#ff3333" },
         { value: "ocean", dark: "#007bff", light: "#3399ff" },
-        { value: "ginger", dark: "#FF6B00", light: "#FF6B00" },
         { value: "mono", dark: "#fff", light: "#fff" },
         { value: "void", dark: "#000", light: "#000" },
     ];

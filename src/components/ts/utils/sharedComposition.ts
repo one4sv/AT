@@ -27,10 +27,10 @@ export function compositionSnapshot(value: unknown): Composition | null {
     const style = record(a.wallpaperStyle);
     const appearance: CompositionAppearance = {
         theme: oneOf(a.theme, ["dark","light","system"], "dark"),
-        accent: oneOf(a.accent, ["poison","space","apple","sky","orange","inversion","abyss","custom"], "poison"),
-        grad: oneOf(a.grad, ["meadow","violet","rubin","ocean","ginger","mono","void","custom"], "meadow"),
-        customAccentHex: hex(a.customAccentHex, "#14b314"),
-        customGradHex: hex(a.customGradHex, "#14b314"),
+        accent: oneOf(a.accent, ["poison","space","apple","sky","orange","inversion","abyss","custom"], "orange"),
+        grad: oneOf(a.grad, ["meadow","violet","rubin","ocean","ginger","mono","void","custom"], "violet"),
+        customAccentHex: hex(a.customAccentHex, "#ff6b00"),
+        customGradHex: hex(a.customGradHex, "#a122da"),
         decor: oneOf(a.decor, ["default","glass"], "glass"),
         blur: num(a.blur,2,36,6),
         layout: oneOf(a.layout, ["always","hidden"], "always"),

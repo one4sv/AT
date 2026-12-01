@@ -8,11 +8,11 @@ import { initializeOpeningComposition } from "./components/ts/utils/compositions
         );
 
         const accent = JSON.parse(
-            localStorage.getItem("settings_accent") ?? '"poison"'
+            localStorage.getItem("settings_accent") ?? '"orange"'
         );
 
         const grad = JSON.parse(
-            localStorage.getItem("settings_grad") ?? '"meadow"'
+            localStorage.getItem("settings_grad") ?? '"violet"'
         );
 
         const decor = JSON.parse(

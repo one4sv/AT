@@ -28,7 +28,7 @@ const gradients: Record<string, [string, string]> = {
 };
 const swatch = (name: string, palette: Record<string, [string, string]>,
     customHex: string, dark: boolean) => name === "custom" ? customHex :
-        (palette[name] || accents.poison)[dark ? 0 : 1];
+        (palette[name] || (palette === gradients ? gradients.violet : accents.orange))[dark ? 0 : 1];
 const days = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 
 export function CompositionPreview({ composition }: { composition: Composition }) {

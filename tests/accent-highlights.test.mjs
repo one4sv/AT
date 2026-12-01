@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { dirname, resolve } from "node:path";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import * as sass from "sass";
@@ -83,4 +84,23 @@ test("custom palette switches highlights with theme and resets overrides on pres
         if (previousStorage === undefined) delete globalThis.localStorage;
         else globalThis.localStorage = previousStorage;
     }
+});
+
+test("default AT palette is orange/violet in prepaint and React, with green retained", () => {
+    const read = path => readFileSync(resolve(rootPath, path), "utf8");
+    const html = read("index.html");
+    assert.ok(html.includes('read("settings_accent", "orange")'));
+    assert.ok(html.includes('read("settings_grad", "violet")'));
+    const init = read("src/theme-init.ts");
+    assert.ok(init.includes('localStorage.getItem("settings_accent") ?? \'"orange"\''));
+    assert.ok(init.includes('localStorage.getItem("settings_grad") ?? \'"violet"\''));
+    const settings = read("src/components/context/SettingsContext.tsx");
+    assert.ok(settings.includes('useLocalStorage(LOCAL_KEYS.accent, "orange")'));
+    assert.ok(settings.includes('useLocalStorage(LOCAL_KEYS.grad, "violet")'));
+    const tab = read("src/pages/Settings/components/SettingsTabs/PersSettingTab.tsx");
+    const values = name => [...tab.split("const " + name + " = [")[1].split("];")[0].matchAll(/value: "([^"]+)"/g)].map(m => m[1]);
+    assert.deepEqual(values("accentArr"), ["orange","space","poison","apple","sky","inversion","abyss"]);
+    assert.deepEqual(values("gradArr"), ["ginger","violet","meadow","rubin","ocean","mono","void"]);
+    assert.equal(token("dark", "accent", "orange", "accent").toLowerCase(), "#ff6b00");
+    assert.equal(token("dark", "grad", "violet", "grad").toLowerCase(), "#8712e7");
 });
