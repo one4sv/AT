@@ -11,8 +11,8 @@ export default function LandingFooter() {
     return (
         <div className="landingFooter">
             <BetaArt background/>
-            <div className="o4studio">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="20 20 260 260" aria-hidden="true">
+            <a className="o4studio" href="https://one4sv.studio/" target="_blank" rel="noopener noreferrer">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="35 75 235 156" aria-hidden="true">
   <title>one4sv.studio</title>
   <defs>
     <path id="studio-mark-back" d="M200 112H249C263 112 269 123 263 136L228 203C220 217 207 224 192 224H104C90 224 84 216 90 203L98 187C126 156 166 121 200 112Z"/>
@@ -25,7 +25,7 @@ export default function LandingFooter() {
   <use href="#studio-mark-front" fill="var(--accent)"/>
 </svg>
                 one4sv.studio
-            </div>
+            </a>
 
             <p className="landingFooterNote">{t("footer.description")}</p>
             <BetaNotice className="landingBetaMobile"/>

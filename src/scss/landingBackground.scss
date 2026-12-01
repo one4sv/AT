@@ -44,3 +44,26 @@
         pointer-events: none;
     }
 }
+
+.background > .backgroundImagePending, .background > .backgroundImageReady {
+    position: absolute;
+    inset: 0;
+    > .backgroundCanvas {
+        position: absolute;
+        inset: calc(-1 * var(--background-bleed, 24px));
+    }
+}
+.backgroundCustomImage > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: left top;
+    @media (max-width: 800px) {
+        object-position: center center;
+    }
+}
+
+.background > .backgroundImagePending {
+    visibility: hidden;
+}

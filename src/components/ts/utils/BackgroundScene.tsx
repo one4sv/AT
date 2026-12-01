@@ -216,7 +216,7 @@ const neonTowers = [
     { x: 70, w: 12, h: 76 }, { x: 81, w: 8, h: 57 }, { x: 88, w: 12, h: 69 }
 ];
 
-export function BackgroundScene({ variant, motion = false, artPattern = "order", artSize = 1 }: { variant: StockScene; motion?: boolean; artPattern?: ContourPattern; artSize?: number }) {
+export function BackgroundScene({ variant, motion = false, artPattern = "order", artSize = 1, onPhotoLoad, onPhotoError }: { variant: StockScene; motion?: boolean; artPattern?: ContourPattern; artSize?: number; onPhotoLoad?: () => void; onPhotoError?: () => void }) {
     const photo = photoSources[variant];
     return (
         <div className={`atScene atScene--${variant} ${motion ? "atScene--running" : ""} ${variant === "art" ? `atScene--art-${artPattern}` : ""}`}
@@ -238,7 +238,7 @@ export function BackgroundScene({ variant, motion = false, artPattern = "order",
             </div>
             {photo && <picture className={`atScenePhoto ${isThemeAwareVectorScene(variant) ? "atScenePhoto--themeAware" : ""}`}>
                 <source media="(max-width: 800px)" srcSet={photo.mobile} type={photo.mobile.endsWith(".svg") ? "image/svg+xml" : "image/webp"}/>
-                <img src={photo.desktop} alt="" decoding="sync" loading="eager"/>
+                <img src={photo.desktop} alt="" decoding="sync" loading="eager" onLoad={onPhotoLoad} onError={onPhotoError}/>
             </picture>}
             {variant === "art" && (artPattern === "chaos" ?
                 chaoticArtwork.map((item, index) => (
