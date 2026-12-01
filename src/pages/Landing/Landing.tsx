@@ -7,6 +7,7 @@ import LandingFooter from "./Components/LandingFooter";
 import BodyMail from "./Components/BodyMail";
 import RegistrationForm from "./Components/RegistrationForm";
 import AuthForm from "./Components/AuthForm";
+import { OneAccEntry, useOneAccSso } from "./Components/OneAccSso";
 import { useSettings } from "../../components/hooks/SettingsHook";
 import { useUpSettings } from "../../components/hooks/UpdateSettingsHook";
 import { MoonStarsIcon, SunDimIcon } from "@phosphor-icons/react";
@@ -26,12 +27,15 @@ export default function Landing() {
     const { setTitle } = usePageTitle();
     const {
         loadingUser,
-        user
+        user,
+        refetchUser
     } = useUser();
     const { setNewTheme } = useUpSettings();
     const { theme } = useSettings();
     const navigate = useNavigate();
     const location = useLocation();
+    const sso = useOneAccSso(refetchUser, loadingUser, user.id);
+    const legacy = new URLSearchParams(location.search).get("legacy") === "1";
     const from = location.state?.from;
     const returnTo = typeof from === "string" && /^\/join\/[a-zA-Z0-9_-]+$/.test(from) ? from : "/";
     const {
@@ -152,7 +156,7 @@ export default function Landing() {
                     <div className="title">Achieve Together <span>dev</span></div>
                     <p className="landingSlogan">{tSign("oneAcc.slogan")}</p>
                 </div>
-                {body === "mail" ? <BodyMail /> : <div className={`landingFormWrapper ${activeForm}`} ref={formRef}>
+                {!legacy && (sso.available === true || sso.callback) ? <div className="landingFormWrapper oneacc-only"><OneAccEntry sso={sso}/></div> : body === "mail" ? <BodyMail /> : <div className={`landingFormWrapper ${activeForm}`} ref={formRef}>
                     <section
                         className="landingForm landingQrSlide"
                         inert={activeForm !== "qr"}

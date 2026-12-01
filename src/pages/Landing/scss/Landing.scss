@@ -1047,3 +1047,37 @@
         background: var(--menuButtHover);
     }
 }
+
+.landing .landingFormWrapper.oneacc-only {
+    height: auto;
+    min-height: 260px;
+    overflow: hidden;
+}
+.landing .landingOneAccOnly {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 16px;
+    padding: 28px;
+    >p {
+        margin: 0;
+        color: var(--borderWh);
+    }
+}
+.landingOneAccBrand {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    font-size: 22px;
+    >a {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--tc);
+        >img {
+            width: 30px;
+            height: 30px;
+        }
+    }
+}

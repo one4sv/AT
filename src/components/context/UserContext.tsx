@@ -6,6 +6,7 @@ import { api } from "../ts/api";
 import { useTranslation } from "react-i18next";
 export interface User {
     id: string | null;
+    oneacc_managed?: boolean;
     nick: string | null;
     mail: string | null;
     username: string | null;
@@ -21,6 +22,7 @@ export interface User {
 interface UserResponse {
     success: boolean;
     id?: string;
+    oneacc_managed?: boolean;
     nick?: string;
     mail?: string;
     username?: string;
@@ -79,6 +81,7 @@ export const UserProvider = ({
                             username: res.data.username ?? null,
                             bio: res.data.bio ?? null,
                             id: res.data.id ?? null,
+                            oneacc_managed: res.data.oneacc_managed === true,
                             avatar_url: res.data.avatar_url ?? null,
                             last_online: res.data.last_online ?? null,
                             reg_date: res.data.reg_date ?? null,
@@ -139,6 +142,26 @@ export const UserProvider = ({
         },
         [initialLoading, refetchUser, user.nick]
     );
+
+    useEffect(() => {
+        if (!user.id || !user.oneacc_managed) return;
+        let last = Date.now(), busy = false;
+        const activity = async () => {
+            if (busy || document.visibilityState !== "visible" || Date.now() - last < 15 * 60000) return;
+            last = Date.now();
+            busy = true;
+            try { await api.post("auth/oneacc/renew", {}); }
+            catch (err) {
+                if (axios.isAxiosError(err) && err.response?.status === 401) await refetchUser();
+            } finally { busy = false; }
+        };
+        window.addEventListener("pointerdown", activity, { passive: true });
+        window.addEventListener("keydown", activity);
+        return () => {
+            window.removeEventListener("pointerdown", activity);
+            window.removeEventListener("keydown", activity);
+        };
+    }, [user.id, user.oneacc_managed, refetchUser]);
 
     const logOut = async () => {
         try {

@@ -95,6 +95,10 @@
         "slogan": "Achieve more together",
         "login": "oneAcc · Sign in",
         "transition": "Unified AT sign-in is being connected. For now, use email to sign in to your AT profile.",
-        "emailLogin": "Sign in with email"
+        "emailLogin": "Sign in with email",
+        "signIn": "Sign in",
+        "ssoHint": "Sign in with your oneAcc account. Your AT profile is created on first sign-in.",
+        "continue": "Continue with oneAcc",
+        "ssoError": "Could not complete sign-in. Please start again."
     }
 }

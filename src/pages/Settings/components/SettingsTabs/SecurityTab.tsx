@@ -39,6 +39,7 @@ export default function SecurityTab({ search }: { search: string }) {
     };
 
     useEffect(() => {
+        if (user.oneacc_managed) return;
         let mounted = true;
         void api.get("askauth").then(response => {
             if (!mounted) return;
@@ -50,11 +51,12 @@ export default function SecurityTab({ search }: { search: string }) {
             if (mounted) setError(t("security.statusError"));
         });
         return () => { mounted = false; };
-    }, [t]);
+    }, [t, user.oneacc_managed]);
 
     return (
         <div className="settingTab">
             {!search.trim() && <SectionArt theme="security"/>}
+            {user.oneacc_managed ? <div className="settingInnerDiv"><div className="settingHeader">oneAcc</div><a className="securityAction" href="https://oneacc.vercel.app/#security" target="_blank" rel="noopener noreferrer">{t("oneAcc.security")}</a><a className="securityAction" href="https://oneacc.vercel.app/#devices" target="_blank" rel="noopener noreferrer">{t("oneAcc.sessions")}</a><span className="settingHint">{t("oneAcc.securityHint")}</span></div> : <>
             <div className="settingInnerDiv twoFactorSettingsCard" data-setting-id="twoAuth">
                 <div className="twoFactorHeading">
                     <span className="twoFactorIcon"><ShieldCheckIcon size={24}/></span>
@@ -108,6 +110,7 @@ export default function SecurityTab({ search }: { search: string }) {
                 </div>
                 <span className="settingHint">{t("security.devicesHint")}</span>
             </div>
+            </>}
             <div className="settingInnerDiv" data-setting-id="showLinkPreview">
                 <div className="settingInnerList">
                     <div className="settingTogglerDiv" onClick={() => setShowLinkPreview(value => !value)}>

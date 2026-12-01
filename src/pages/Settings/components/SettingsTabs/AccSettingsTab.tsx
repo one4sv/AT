@@ -17,6 +17,7 @@ export default function AccSettingsTab({ search }: { search: string }) {
             <div className="settingInnerDiv settingInnerAccDiv" data-setting-id="editAcc">
                 <AccInfo acc={user} collapsed={0}/>
             </div>
+            {user.oneacc_managed ? <div className="settingInnerDiv"><div className="settingHeader">oneAcc</div><a className="securityAction" href="https://oneacc.vercel.app/#profile" target="_blank" rel="noopener noreferrer">{t("oneAcc.manage")}</a><span className="settingHint">{t("oneAcc.accountHint")}</span></div> : <>
             <div className="settingAccordion" data-setting-id="email">
                 <button type="button" className="settingHeader settingHeaderCollapsible accountSettingAction"
                     onClick={() => setBlackout({ seted: true, module: "AccountSecurityAction", point: "email" })}>
@@ -33,6 +34,7 @@ export default function AccSettingsTab({ search }: { search: string }) {
                     </button>
                 </div>
             </div>
+            </>}
         </div>
     );
 }
