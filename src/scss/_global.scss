@@ -120,9 +120,9 @@ body {
 html[data-ios-pwa="true"] {
     --at-safe-top: env(safe-area-inset-top, 0px);
     // iOS system status-bar blur extends below the reported safe area.
-    --at-header-gap: 20px;
+    --at-header-gap: 17px;
     --at-header-top: calc(var(--at-safe-top) + var(--at-header-gap));
-    --at-page-header-gap: 20px;
+    --at-page-header-gap: 17px;
     --at-page-header-top: calc(var(--at-safe-top) + var(--at-page-header-gap));
     --at-safe-bottom: env(safe-area-inset-bottom, 0px);
     --at-bottom-dock: max(4px, var(--at-safe-bottom));
@@ -296,6 +296,20 @@ html[data-ios-pwa="true"] {
         .mobile-layout .StatsDivMain {
             padding-top: calc(8vh + var(--at-page-header-top));
             padding-bottom: calc(8vh + var(--at-bottom-extra));
+        }
+
+        // Keep the full-bleed activity editor below the native status-bar blur.
+        .mobile-layout .habitMenu {
+            top: 0;
+            height: 100%;
+        }
+
+        .mobile-layout .habitSlider {
+            padding-bottom: calc(10dvh + var(--at-bottom-dock));
+        }
+
+        .mobile-layout .habitSlide {
+            padding-top: calc(2vh + var(--at-page-header-top));
         }
 
         .mobile-layout .acc {
